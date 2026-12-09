@@ -1,0 +1,44 @@
+<%- include('../partials/top') %>
+<div class="head">
+  <div><h1><%= club.Name %></h1><div class="row"><span class="badge"><%= club.Category %></span><%- badge(club.Status) %></div></div>
+  <div class="row">
+    <% if (club.Status === 'Active' && (!membership || ['Withdrawn', 'Rejected', 'Removed'].includes(membership.Status))) { %>
+      <form method="post" action="/clubs/<%= club.ClubID %>/apply"><button>Apply to join</button></form>
+    <% } else if (membership && membership.Status === 'Pending') { %>
+      <%- badge('Pending') %> <small>Application sent on <%= fmt.date(membership.ApplicationDate) %></small>
+      <form method="post" action="/clubs/<%= club.ClubID %>/withdraw" data-confirm="Withdraw your application?"><button class="danger small">Withdraw application</button></form>
+    <% } else if (membership && membership.Status === 'Active') { %>
+      <%- badge(membership.Role) %> <small>Member since <%= fmt.date(membership.JoinDate) %></small>
+      <form method="post" action="/clubs/<%= club.ClubID %>/withdraw" data-confirm="Leave this club? Any board role will be removed."><button class="danger small">Leave club</button></form>
+    <% } %>
+  </div>
+</div>
+<div class="grid g2">
+  <div class="card">
+    <h2>About</h2>
+    <p><%= club.Description %></p>
+    <dl class="facts">
+      <dt>Meetings</dt><dd><%= club.MeetingSchedule || '-' %></dd>
+      <dt>Contact</dt><dd><%= club.ContactEmail || '-' %></dd>
+      <dt>Faculty advisor</dt><dd><%= club.AdvisorName ? club.AdvisorTitle + ' ' + club.AdvisorName : 'Not assigned' %></dd>
+      <dt>Founded by</dt><dd><%= club.FounderName %></dd>
+      <dt>Members</dt><dd><%= club.MemberCount %></dd>
+      <dt>Events held</dt><dd><%= club.EventCount %></dd>
+      <dt>Average rating</dt><dd><%= club.AvgRating ? club.AvgRating + ' / 5' : 'No ratings yet' %></dd>
+    </dl>
+  </div>
+  <div>
+    <div class="card"><h2>Board</h2>
+      <% if (!board.length) { %><p class="empty">No board members yet.</p><% } %>
+      <table><% board.forEach(function (b) { %><tr><td><%= b.Name %></td><td><%- badge(b.Role) %></td></tr><% }) %></table>
+    </div>
+    <div class="card"><h2>Upcoming events</h2>
+      <% if (!events.length) { %><p class="empty">No upcoming events.</p><% } %>
+      <table><% events.forEach(function (e) { %>
+        <tr><td><a href="/events/<%= e.EventID %>"><%= e.Title %></a><br><small><%= e.Category %></small></td><td><%= fmt.dateTime(e.StartDateTime) %></td>
+          <td class="num"><%= e.Capacity - e.RegisteredCount %> seats left</td></tr>
+      <% }) %></table>
+    </div>
+  </div>
+</div>
+<%- include('../partials/bottom') %>

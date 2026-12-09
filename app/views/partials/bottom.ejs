@@ -1,0 +1,15 @@
+<% if (me) { %>
+  </main>
+</div>
+<% } else { %>
+</main>
+</div>
+<% } %>
+<script>
+  // ask before irreversible actions
+  document.querySelectorAll('form[data-confirm]').forEach(function (f) {
+    f.addEventListener('submit', function (e) { if (!confirm(f.dataset.confirm)) e.preventDefault(); });
+  });
+</script>
+</body>
+</html>

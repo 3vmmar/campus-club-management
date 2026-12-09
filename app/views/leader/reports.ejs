@@ -1,0 +1,33 @@
+<%- include('../partials/top') %>
+<h1>Club statistics</h1>
+<p class="sub"><%= club.Name %>: member growth, attendance, ratings and budget usage.</p>
+<div class="grid g2">
+  <div class="card">
+    <h2>Member growth</h2>
+    <% const maxTotal = growth.length ? growth[growth.length - 1].Total : 0; %>
+    <% if (!growth.length) { %><p class="empty">No members yet.</p><% } %>
+    <table><tr><th>Month</th><th class="num">New</th><th>Total members joined</th></tr>
+      <% growth.forEach(function (g) { %><tr><td><%= g.Month %></td><td class="num"><%= g.NewMembers %></td><td><%- bar(g.Total, maxTotal, g.Total) %></td></tr><% }) %></table>
+  </div>
+  <div class="card">
+    <h2>Rating distribution</h2>
+    <% const maxVotes = Math.max(0, ...ratings.map(function (r) { return r.Votes; })); %>
+    <% if (!ratings.length) { %><p class="empty">No ratings yet.</p><% } %>
+    <table><% ratings.forEach(function (r) { %><tr><td style="width:90px"><span class="stars"><%= '★'.repeat(r.Rating) %></span></td><td><%- bar(r.Votes, maxVotes, r.Votes + ' votes') %></td></tr><% }) %></table>
+    <p style="margin-bottom:0"><small>Average <%= stats.AvgRating ?? '-' %> / 5</small></p>
+  </div>
+</div>
+<div class="card">
+  <h2>Completed events</h2>
+  <% if (!events.length) { %><p class="empty">No completed events yet.</p><% } else { %>
+  <table><tr><th>Event</th><th>Date</th><th class="num">Registered</th><th class="num">Attended</th><th>Attendance rate</th><th class="num">Rating</th></tr>
+    <% events.forEach(function (e) { %><tr><td><%= e.Title %></td><td><%= fmt.date(e.StartDateTime) %></td><td class="num"><%= e.RegisteredCount %></td><td class="num"><%= e.AttendedCount %></td>
+      <td><%- bar(e.AttendanceRatePct || 0, 100, (e.AttendanceRatePct ?? '-') + '%') %></td><td class="num"><%= e.AverageRating ?? '-' %></td></tr><% }) %></table>
+  <% } %>
+</div>
+<div class="card">
+  <h2>Budget usage</h2>
+  <table><tr><th>Fiscal year</th><th class="num">Allocated</th><th class="num">Spent</th><th class="num">Pending</th><th>Utilization</th></tr>
+    <% budgets.forEach(function (b) { %><tr><td><%= b.FiscalYear %>/<%= b.FiscalYear + 1 %></td><td class="num"><%= fmt.money(b.AllocatedAmount) %></td><td class="num"><%= fmt.money(b.SpentAmount) %></td><td class="num"><%= fmt.money(b.PendingAmount) %></td><td><%- bar(b.UtilizationPct, 100, b.UtilizationPct + '%') %></td></tr><% }) %></table>
+</div>
+<%- include('../partials/bottom') %>

@@ -1,0 +1,14 @@
+<%- include('../partials/top') %>
+<% const b = '/leader/' + club.ClubID; %>
+<div class="head"><div><h1>Events</h1><p class="sub">All events of <%= club.Name %>.</p></div><a class="btn" href="<%= b %>/events/new">Propose an event</a></div>
+<div class="card">
+  <% if (!events.length) { %><p class="empty">No events yet.</p><% } else { %>
+  <table><tr><th>Event</th><th>Date</th><th>Status</th><th>Venue</th><th class="num">Registered</th><th class="num">Attended</th><th class="num">Rating</th></tr>
+    <% events.forEach(function (e) { %><tr>
+      <td><a href="<%= b %>/events/<%= e.EventID %>"><strong><%= e.Title %></strong></a><br><small><%= e.Category %></small></td>
+      <td><%= fmt.dateTime(e.StartDateTime) %></td><td><%- badge(e.Status) %></td><td><%- badge(e.BookingStatus || 'None') %></td>
+      <td class="num"><%= e.RegisteredCount %>/<%= e.Capacity %></td><td class="num"><%= e.Status === 'Completed' ? e.AttendedCount : '-' %></td><td class="num"><%= e.AverageRating ?? '-' %></td>
+    </tr><% }) %></table>
+  <% } %>
+</div>
+<%- include('../partials/bottom') %>

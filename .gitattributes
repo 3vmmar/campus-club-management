@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.pdf binary
+*.png binary
+*.mp4 binary
+
+# keep generated data and the database backup out of the language statistics
+database/mysql/02_sample_data.sql linguist-generated
+database/sqlserver/02_sample_data.sql linguist-generated
+database/backup/** linguist-generated

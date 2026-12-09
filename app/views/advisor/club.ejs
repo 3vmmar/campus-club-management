@@ -1,0 +1,42 @@
+<%- include('../partials/top') %>
+<div class="head"><div><h1><%= club.Name %></h1><div class="row"><span class="badge"><%= club.Category %></span><%- badge(club.Status) %><small>advisor since <%= fmt.date(club.AdvisorAssignedDate) %></small></div></div></div>
+<div class="grid g4" style="margin-bottom:1.25rem">
+  <div class="kpi"><b><%= stats.MemberCount %></b><span>Active members</span></div>
+  <div class="kpi"><b><%= stats.EventCount %></b><span>Approved / completed events</span></div>
+  <div class="kpi"><b><%= stats.AttendanceRatePct ?? '-' %>%</b><span>Attendance rate</span></div>
+  <div class="kpi"><b><%= stats.AvgRating ?? '-' %></b><span>Average rating / 5</span></div>
+</div>
+<div class="grid g2">
+  <div class="card">
+    <h2>Members</h2>
+    <table><tr><th>Student</th><th>Role</th><th>Major</th><th class="num">Points</th></tr>
+      <% members.forEach(function (m) { %><tr><td><%= m.Name %></td><td><%- badge(m.Role) %></td><td><small><%= m.Major %></small></td><td class="num"><%= m.ActivityPoints %></td></tr><% }) %></table>
+  </div>
+  <div>
+    <div class="card">
+      <h2>Write to the club leaders</h2>
+      <form method="post" action="/advisor/clubs/<%= club.ClubID %>/notes" class="stack">
+        <label>Type <select name="noteType"><% C.noteTypes.forEach(function (t) { %><option><%= t %></option><% }) %></select></label>
+        <label>Text <textarea name="content" required minlength="5" maxlength="1000"></textarea></label>
+        <div><button>Save note</button></div>
+      </form>
+    </div>
+    <div class="card">
+      <h2>Notes history</h2>
+      <% if (!notes.length) { %><p class="empty">No notes yet.</p><% } %>
+      <% notes.forEach(function (n) { %><div class="note <%= n.NoteType === 'Warning' ? 'warning' : '' %>"><%- badge(n.NoteType) %> <small><%= fmt.date(n.CreatedAt) %></small><div><%= n.Content %></div></div><% }) %>
+    </div>
+    <div class="card">
+      <h2>Budget</h2>
+      <% budgets.forEach(function (bu) { %><p style="margin:.2rem 0"><small><%= bu.FiscalYear %>/<%= bu.FiscalYear + 1 %></small></p><%- bar(bu.SpentAmount, bu.AllocatedAmount, fmt.money(bu.SpentAmount) + ' of ' + fmt.money(bu.AllocatedAmount)) %><% }) %>
+      <% if (!budgets.length) { %><p class="empty">No budget allocated.</p><% } %>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <h2>Events</h2>
+  <table><tr><th>Event</th><th>Date</th><th>Status</th><th class="num">Registered</th><th class="num">Attended</th><th class="num">Rating</th></tr>
+    <% events.forEach(function (e) { %><tr><td><a href="/events/<%= e.EventID %>"><%= e.Title %></a></td><td><%= fmt.date(e.StartDateTime) %></td><td><%- badge(e.Status) %></td>
+      <td class="num"><%= e.RegisteredCount %>/<%= e.Capacity %></td><td class="num"><%= e.Status === 'Completed' ? e.AttendedCount : '-' %></td><td class="num"><%= e.AverageRating ?? '-' %></td></tr><% }) %></table>
+</div>
+<%- include('../partials/bottom') %>

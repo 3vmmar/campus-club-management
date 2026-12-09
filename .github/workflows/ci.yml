@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  end-to-end:
+    name: End-to-end test (MySQL 8.4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci-root-password
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -pci-root-password"
+          --health-interval=5s --health-timeout=5s --health-retries=30
+
+    env:
+      MYSQL_PWD: ci-root-password
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Create the database and load the sample data
+        run: |
+          mysql -h 127.0.0.1 -u root < database/mysql/01_create_database.sql
+          mysql -h 127.0.0.1 -u root < database/mysql/02_sample_data.sql
+          mysql -h 127.0.0.1 -u root -N -e "SELECT COUNT(*) AS triggers FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA = 'CampusClubDB'"
+
+      - name: Create the least-privilege application account
+        run: |
+          mysql -h 127.0.0.1 -u root -e "
+            CREATE USER 'campusclub_app'@'%' IDENTIFIED BY 'ci-app-password';
+            GRANT SELECT, INSERT, UPDATE, DELETE, EXECUTE ON CampusClubDB.* TO 'campusclub_app'@'%';"
+
+      - name: Install dependencies
+        working-directory: app
+        run: npm ci
+
+      - name: Start the application
+        working-directory: app
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_USER: campusclub_app
+          DB_PASSWORD: ci-app-password
+          DB_NAME: CampusClubDB
+          PORT: 3000
+          SESSION_SECRET: ci-session-secret
+        run: |
+          nohup node server.js > server.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://localhost:3000/login && exit 0; sleep 1; done
+          cat server.log; exit 1
+
+      - name: Run the end-to-end test
+        working-directory: app
+        run: npm test -- http://localhost:3000
+
+      - name: Server log
+        if: always()
+        working-directory: app
+        run: cat server.log || true

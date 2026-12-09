@@ -1,0 +1,12 @@
+<%- include('../partials/top') %>
+<div class="card">
+  <h1>Log in</h1>
+  <p class="sub">Use the username and password of your Campus Clubs account.</p>
+  <form method="post" action="/login" class="stack">
+    <label>Username <input name="username" value="<%= form.username || '' %>" required autofocus autocomplete="username"></label>
+    <label>Password <input name="password" type="password" required autocomplete="current-password"></label>
+    <button>Log in</button>
+  </form>
+  <p class="muted" style="margin-bottom:0">New student? <a href="/signup">Create an account</a>. Advisor and admin accounts are created by the student affairs office.</p>
+</div>
+<%- include('../partials/bottom') %>

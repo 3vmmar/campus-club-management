@@ -1,0 +1,26 @@
+<%- include('partials/top') %>
+<% const audience = { Everyone: 'Everyone', AllStudents: 'All students', AllClubLeaders: 'All club leaders', ClubMembers: 'Club members', EventRegistrants: 'Event registrants' }; %>
+<div class="head"><div><h1>Announcements</h1>
+  <p class="sub"><%= me.type === 'Student' ? 'From the administration, your clubs and the events you registered for.' : 'Messages relevant to your role.' %></p></div>
+  <% if (me.type === 'Student' && list.some(function (a) { return !a.ReadAt; })) { %>
+    <form method="post" action="/announcements/read-all"><button class="sec">Mark all as read</button></form>
+  <% } %>
+</div>
+<div class="card">
+  <% if (!list.length) { %><p class="empty">No announcements yet.</p><% } %>
+  <% list.forEach(function (a) { %>
+    <div class="ann <%= me.type === 'Student' && !a.ReadAt ? 'unread' : '' %>">
+      <div class="head" style="margin:0">
+        <div>
+          <h3><%= a.Title %></h3>
+          <small><%= a.AuthorName %> · <%= audience[a.Audience] %><%= a.ClubName ? ' · ' + a.ClubName : '' %><%= a.EventTitle ? ' · ' + a.EventTitle : '' %> · <%= fmt.dateTime(a.PublishedAt) %></small>
+        </div>
+        <% if (me.type === 'Student' && !a.ReadAt) { %>
+          <form method="post" action="/announcements/<%= a.AnnouncementID %>/read"><button class="small sec">Mark as read</button></form>
+        <% } %>
+      </div>
+      <p style="margin:.4rem 0 0; white-space:pre-line"><%= a.Body %></p>
+    </div>
+  <% }) %>
+</div>
+<%- include('partials/bottom') %>

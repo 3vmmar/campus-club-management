@@ -1,0 +1,26 @@
+<%- include('../partials/top') %>
+<h1>Budget &amp; expenses</h1>
+<p class="sub">Submit expense requests from the event page. Your faculty advisor approves them within the allocated budget.</p>
+<div class="grid g2">
+<% budgets.forEach(function (bu) { %>
+  <div class="card">
+    <h2>Fiscal year <%= bu.FiscalYear %>/<%= bu.FiscalYear + 1 %></h2>
+    <%- bar(bu.SpentAmount, bu.AllocatedAmount, bu.UtilizationPct + '% used') %>
+    <dl class="facts" style="margin-top:.75rem"><dt>Allocated</dt><dd><%= fmt.money(bu.AllocatedAmount) %></dd><dt>Approved spending</dt><dd><%= fmt.money(bu.SpentAmount) %></dd>
+      <dt>Pending requests</dt><dd><%= fmt.money(bu.PendingAmount) %></dd><dt>Remaining</dt><dd><strong><%= fmt.money(bu.RemainingAmount) %></strong></dd></dl>
+  </div>
+<% }) %>
+<% if (!budgets.length) { %><div class="card empty">No budget has been allocated to the club yet.</div><% } %>
+</div>
+<div class="card">
+  <h2>Expense requests</h2>
+  <% if (!expenses.length) { %><p class="empty">No expense requests yet.</p><% } else { %>
+  <table><tr><th>Event</th><th>Category</th><th class="num">Amount</th><th>Submitted</th><th>Status</th><th>Advisor decision</th></tr>
+    <% expenses.forEach(function (x) { %><tr>
+      <td><a href="/leader/<%= club.ClubID %>/events/<%= x.EventID %>"><%= x.EventTitle %></a><br><small><%= x.Description %></small></td>
+      <td><%= x.Category %></td><td class="num"><%= fmt.money(x.Amount) %></td><td><%= fmt.date(x.SubmittedAt) %><br><small><%= x.SubmittedByName %></small></td>
+      <td><%- badge(x.Status) %></td><td><small><%= x.ReviewedByName ? x.ReviewedByName + ': ' + (x.Justification || '') : '-' %></small></td>
+    </tr><% }) %></table>
+  <% } %>
+</div>
+<%- include('../partials/bottom') %>

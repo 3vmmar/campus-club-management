@@ -1,0 +1,20 @@
+<%- include('../partials/top') %>
+<div class="head"><div><h1>User accounts</h1><p class="sub"><%= users.length %> accounts. Accounts are deactivated, never deleted.</p></div>
+  <div class="row"><a class="btn" href="/admin/users/new?type=Admin">Create admin</a><a class="btn sec" href="/admin/users/new?type=Advisor">Create faculty advisor</a></div></div>
+<form class="card inline" method="get" action="/admin/users">
+  <label>Search <input name="q" value="<%= f.q %>" placeholder="Name or username"></label>
+  <label>Type <select name="type"><option value="">All</option><% ['Student', 'Advisor', 'Admin'].forEach(function (t) { %><option <%= f.type === t ? 'selected' : '' %>><%= t %></option><% }) %></select></label>
+  <label>Status <select name="status"><option value="">All</option><% ['Active', 'Inactive'].forEach(function (t) { %><option <%= f.status === t ? 'selected' : '' %>><%= t %></option><% }) %></select></label>
+  <button>Search</button>
+</form>
+<div class="card">
+  <table><tr><th>Name</th><th>Username</th><th>Type</th><th>Status</th><th>Created</th><th>Last login</th><th></th></tr>
+    <% users.forEach(function (u) { %><tr>
+      <td><%= u.Name %><br><small><%= u.Email %></small></td><td><%= u.Username %></td><td><%= u.UserType === 'Advisor' ? 'Faculty advisor' : u.UserType %></td><td><%- badge(u.AccountStatus) %></td>
+      <td><%= fmt.date(u.CreatedAt) %></td><td><%= fmt.dateTime(u.LastLoginAt) %></td>
+      <td class="num"><% if (u.UserID !== me.id) { %><form method="post" action="/admin/users/<%= u.UserID %>/status" <%- u.AccountStatus === 'Active' ? 'data-confirm="Deactivate this account? The user will no longer be able to log in."' : '' %>>
+        <input type="hidden" name="status" value="<%= u.AccountStatus === 'Active' ? 'Inactive' : 'Active' %>">
+        <button class="small <%= u.AccountStatus === 'Active' ? 'danger' : 'ok' %>"><%= u.AccountStatus === 'Active' ? 'Deactivate' : 'Activate' %></button></form><% } %></td>
+    </tr><% }) %></table>
+</div>
+<%- include('../partials/bottom') %>

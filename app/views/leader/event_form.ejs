@@ -1,0 +1,21 @@
+<%- include('../partials/top') %>
+<% const b = '/leader/' + club.ClubID; const v = function (k, d) { return form[k] !== undefined ? form[k] : d; }; %>
+<h1><%= ev ? 'Edit proposal' : 'Propose an event' %></h1>
+<p class="sub">The proposal goes to your faculty advisor for approval. Students can register once it is approved.</p>
+<div class="card" style="max-width:760px">
+  <form method="post" action="<%= ev ? b + '/events/' + ev.EventID + '/edit' : b + '/events/new' %>" class="stack">
+    <label>Title <input name="title" value="<%= v('title', ev ? ev.Title : '') %>" required minlength="3" maxlength="150"></label>
+    <label>Category <select name="category" required><% C.eventCategories.forEach(function (c) { %><option <%= v('category', ev ? ev.Category : '') === c ? 'selected' : '' %>><%= c %></option><% }) %></select></label>
+    <label>Description <textarea name="description" maxlength="2000"><%= v('description', ev ? ev.Description || '' : '') %></textarea></label>
+    <div class="grid g2">
+      <label>Starts <input type="datetime-local" name="start" value="<%= v('start', ev ? fmt.toInput(ev.StartDateTime) : '') %>" required></label>
+      <label>Ends <input type="datetime-local" name="end" value="<%= v('end', ev ? fmt.toInput(ev.EndDateTime) : '') %>" required></label>
+    </div>
+    <div class="grid g2">
+      <label>Capacity <small>(maximum registrations)</small><input type="number" name="capacity" min="1" max="5000" value="<%= v('capacity', ev ? ev.Capacity : '') %>" required></label>
+      <label>Expected attendance <small>(optional)</small><input type="number" name="expected" min="0" max="5000" value="<%= v('expected', ev ? ev.ExpectedAttendance ?? '' : '') %>"></label>
+    </div>
+    <div class="row"><button><%= ev ? 'Save changes' : 'Send proposal' %></button><a href="<%= ev ? b + '/events/' + ev.EventID : b + '/events' %>">Cancel</a></div>
+  </form>
+</div>
+<%- include('../partials/bottom') %>

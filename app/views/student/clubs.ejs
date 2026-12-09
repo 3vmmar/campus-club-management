@@ -1,0 +1,24 @@
+<%- include('../partials/top') %>
+<div class="head"><div><h1>Browse clubs</h1><p class="sub"><%= clubs.length %> active clubs. Search by name, filter by category or sort by activity.</p></div>
+  <a class="btn sec" href="/clubs/request">Request a new club</a></div>
+<form class="card inline" method="get" action="/clubs">
+  <label>Search <input name="q" value="<%= f.q %>" placeholder="Club name or keyword"></label>
+  <label>Category <select name="category"><option value="">All categories</option><% C.clubCategories.forEach(function (c) { %><option <%= f.category === c ? 'selected' : '' %>><%= c %></option><% }) %></select></label>
+  <label>Sort by <select name="sort">
+    <option value="name" <%= f.sort === 'name' ? 'selected' : '' %>>Name</option>
+    <option value="activity" <%= f.sort === 'activity' ? 'selected' : '' %>>Most events (activity level)</option>
+    <option value="members" <%= f.sort === 'members' ? 'selected' : '' %>>Most members</option></select></label>
+  <button>Search</button>
+</form>
+<% if (!clubs.length) { %><div class="card empty">No club matches your search.</div><% } %>
+<div class="grid g3">
+<% clubs.forEach(function (c) { %>
+  <div class="card clubcard" style="margin:0">
+    <h3><a href="/clubs/<%= c.ClubID %>"><%= c.Name %></a></h3>
+    <div class="row" style="margin-bottom:.5rem"><span class="badge"><%= c.Category %></span><% if (c.MyStatus) { %><%- badge(c.MyStatus) %><% } %></div>
+    <p style="margin:.25rem 0 .6rem"><%= c.Description %></p>
+    <small><%= c.MemberCount %> members · <%= c.EventCount %> events<%= c.LastEventDate ? ' · last ' + fmt.date(c.LastEventDate) : '' %></small>
+  </div>
+<% }) %>
+</div>
+<%- include('../partials/bottom') %>

@@ -1,0 +1,46 @@
+<%- include('../partials/top') %>
+<% const b = '/leader/' + club.ClubID; %>
+<div class="head"><div><h1><%= club.Name %></h1><p class="sub">You are the club's <%= fmt.role(club.Role) %>.</p></div>
+  <a class="btn" href="<%= b %>/events/new">Propose an event</a></div>
+<div class="grid g4" style="margin-bottom:1.25rem">
+  <div class="kpi"><b><%= stats.MemberCount %></b><span>Active members</span></div>
+  <div class="kpi"><b><a href="<%= b %>/members"><%= stats.PendingApplications %></a></b><span>Applications to review</span></div>
+  <div class="kpi"><b><%= stats.AttendanceRatePct ?? '-' %>%</b><span>Attendance rate (completed events)</span></div>
+  <div class="kpi"><b><%= stats.AvgRating ?? '-' %></b><span>Average event rating / 5</span></div>
+</div>
+<div class="grid g2">
+  <div>
+    <% if (needAttendance.length) { %>
+    <div class="card" style="border-color:#f0c98a">
+      <h2>Record attendance</h2>
+      <p class="muted">These events have ended. Record who attended and mark them completed.</p>
+      <table><% needAttendance.forEach(function (e) { %><tr><td><a href="<%= b %>/events/<%= e.EventID %>"><%= e.Title %></a></td><td><%= fmt.date(e.StartDateTime) %></td></tr><% }) %></table>
+    </div>
+    <% } %>
+    <div class="card">
+      <div class="head" style="margin-bottom:.5rem"><h2>Upcoming events</h2><a href="<%= b %>/events">All events</a></div>
+      <% if (!upcoming.length) { %><p class="empty">No upcoming events. Propose one.</p><% } %>
+      <table><% upcoming.forEach(function (e) { %>
+        <tr><td><a href="<%= b %>/events/<%= e.EventID %>"><%= e.Title %></a><br><small><%= fmt.dateTime(e.StartDateTime) %></small></td>
+          <td><%- badge(e.Status) %></td><td><small>Venue</small> <%- badge(e.BookingStatus || 'None') %></td><td class="num"><%= e.RegisteredCount %>/<%= e.Capacity %></td></tr>
+      <% }) %></table>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <h2>Budget <%= budget ? budget.FiscalYear + '/' + (budget.FiscalYear + 1) : '' %></h2>
+      <% if (!budget) { %><p class="empty">No budget allocated yet.</p><% } else { %>
+        <%- bar(budget.SpentAmount, budget.AllocatedAmount, fmt.money(budget.SpentAmount) + ' of ' + fmt.money(budget.AllocatedAmount) + ' spent (' + budget.UtilizationPct + '%)') %>
+        <p style="margin:.6rem 0 0"><small>Remaining <%= fmt.money(budget.RemainingAmount) %> · pending requests <%= fmt.money(budget.PendingAmount) %></small></p>
+      <% } %>
+    </div>
+    <div class="card">
+      <h2>Notes from your advisor</h2>
+      <% if (!notes.length) { %><p class="empty">No notes.</p><% } %>
+      <% notes.slice(0, 5).forEach(function (n) { %>
+        <div class="note <%= n.NoteType === 'Warning' ? 'warning' : '' %>"><%- badge(n.NoteType) %> <small><%= n.AdvisorName %> · <%= fmt.date(n.CreatedAt) %></small><div><%= n.Content %></div></div>
+      <% }) %>
+    </div>
+  </div>
+</div>
+<%- include('../partials/bottom') %>

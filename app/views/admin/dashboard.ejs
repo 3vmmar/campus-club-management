@@ -1,0 +1,36 @@
+<%- include('../partials/top') %>
+<h1>Student affairs overview</h1>
+<p class="sub">Fiscal year <%= fy %>/<%= fy + 1 %>. Items that need your decision are listed below.</p>
+<div class="grid g4" style="margin-bottom:1.25rem">
+  <div class="kpi"><b><%= k.ActiveClubs %></b><span>Active clubs</span></div>
+  <div class="kpi"><b><%= k.StudentsInClubs %> / <%= k.Students %></b><span>Students in at least one club</span></div>
+  <div class="kpi"><b><%= k.Events %></b><span>Approved and completed events</span></div>
+  <div class="kpi"><b><%= k.AttendanceRatePct ?? '-' %>%</b><span>Attendance rate · rating <%= k.AvgRating ?? '-' %>/5</span></div>
+</div>
+<div class="grid g2">
+  <div>
+    <div class="card">
+      <div class="head" style="margin-bottom:.5rem"><h2>Club requests (<%= pendingClubs.length %>)</h2><a href="/admin/clubs?status=Pending">Open</a></div>
+      <% if (!pendingClubs.length) { %><p class="empty">No requests waiting.</p><% } %>
+      <table><% pendingClubs.forEach(function (c) { %><tr><td><a href="/admin/clubs/<%= c.ClubID %>"><%= c.Name %></a><br><small><%= c.Category %> · by <%= c.FounderName %> · <%= fmt.date(c.RequestDate) %></small></td></tr><% }) %></table>
+    </div>
+    <div class="card">
+      <div class="head" style="margin-bottom:.5rem"><h2>Venue requests (<%= bookings.length %>)</h2><a href="/admin/bookings">Open</a></div>
+      <% if (!bookings.length) { %><p class="empty">No booking requests waiting.</p><% } %>
+      <table><% bookings.forEach(function (b) { %><tr><td><%= b.VenueName %><br><small><%= b.EventTitle %> · <%= b.ClubName %></small></td><td><%= fmt.dateTime(b.StartTime) %></td><td><%= b.Conflicts ? 'Conflict' : '' %></td></tr><% }) %></table>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <h2>Budget <%= fy %>/<%= fy + 1 %></h2>
+      <%- bar(k.Spent, k.Allocated, fmt.money(k.Spent) + ' spent of ' + fmt.money(k.Allocated)) %>
+      <p style="margin-bottom:0"><a href="/admin/budgets">Manage budgets</a></p>
+    </div>
+    <div class="card">
+      <h2>Events per month</h2>
+      <% const maxE = Math.max(1, ...months.map(function (m) { return m.Events; })); %>
+      <table><% months.forEach(function (m) { %><tr><td style="width:80px"><%= m.Month %></td><td><%- bar(m.Events, maxE, m.Events + ' events · ' + m.Registrations + ' registrations') %></td></tr><% }) %></table>
+    </div>
+  </div>
+</div>
+<%- include('../partials/bottom') %>

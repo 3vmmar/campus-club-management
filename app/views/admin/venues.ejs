@@ -1,0 +1,13 @@
+<%- include('../partials/top') %>
+<div class="head"><div><h1>Venues</h1><p class="sub">Retired venues are kept for history but cannot be booked.</p></div><a class="btn" href="/admin/venues/new">Add venue</a></div>
+<div class="card">
+  <table><tr><th>Venue</th><th>Type</th><th class="num">Capacity</th><th>Facilities</th><th class="num">Confirmed bookings</th><th class="num">Booked hours</th><th>Status</th><th></th></tr>
+    <% venues.forEach(function (v) { %><tr>
+      <td><strong><%= v.Name %></strong><br><small><%= v.Building %><%= v.RoomNumber ? ', ' + v.RoomNumber : '' %></small></td><td><%= v.VenueType %></td><td class="num"><%= v.Capacity %></td>
+      <td><small><%= v.Facilities || '-' %></small></td><td class="num"><%= v.ConfirmedBookings %></td><td class="num"><%= v.BookedHours %></td><td><%- badge(v.Status) %></td>
+      <td class="num"><div class="row" style="justify-content:flex-end"><a class="btn small sec" href="/admin/venues/<%= v.VenueID %>/edit">Edit</a>
+        <form method="post" action="/admin/venues/<%= v.VenueID %>/status" <%- v.Status === 'Active' ? 'data-confirm="Retire this venue? It can no longer be booked."' : '' %>><input type="hidden" name="status" value="<%= v.Status === 'Active' ? 'Retired' : 'Active' %>">
+          <button class="small <%= v.Status === 'Active' ? 'danger' : 'ok' %>"><%= v.Status === 'Active' ? 'Retire' : 'Reactivate' %></button></form></div></td>
+    </tr><% }) %></table>
+</div>
+<%- include('../partials/bottom') %>

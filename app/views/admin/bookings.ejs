@@ -1,0 +1,27 @@
+<%- include('../partials/top') %>
+<h1>Venue bookings</h1>
+<p class="sub">Confirm or reject requests. Two confirmed bookings of one venue can never overlap; use Override to give the slot to this request.</p>
+<div class="card">
+  <h2>Requests waiting (<%= queue.length %>)</h2>
+  <% if (!queue.length) { %><p class="empty">No requests waiting.</p><% } else { %>
+  <table><tr><th>Venue / time</th><th>Event</th><th>Check</th><th>Decision</th></tr>
+    <% queue.forEach(function (b) { %><tr>
+      <td><strong><%= b.VenueName %></strong> (<%= b.VenueCapacity %> seats)<br><small><%= fmt.dateTime(b.StartTime) %> – <%= fmt.time(b.EndTime) %></small></td>
+      <td><a href="/events/<%= b.EventID %>"><%= b.EventTitle %></a><br><small><%= b.ClubName %> · <%= b.EventCapacity %> seats · event <%= b.EventStatus.toLowerCase() %> · requested by <%= b.RequestedByName || '-' %></small></td>
+      <td><% if (b.Conflicts) { %><span class="badge b-rejected">Conflict</span><br><small><%= b.Conflicts %></small><% } else { %><span class="badge b-approved">Free</span><% } %></td>
+      <td><form method="post" action="/admin/bookings/<%= b.BookingID %>/decide" class="stack">
+        <input name="note" maxlength="500" placeholder="Note (required to reject)">
+        <div class="row">
+          <% if (!b.Conflicts) { %><button name="decision" value="confirm" class="small ok">Confirm</button>
+          <% } else { %><button name="decision" value="override" class="small" onclick="return confirm('Confirm this booking and override the conflicting booking(s)?')">Override</button><% } %>
+          <button name="decision" value="reject" class="small danger">Reject</button></div></form></td>
+    </tr><% }) %></table>
+  <% } %>
+</div>
+<div class="card">
+  <h2>Upcoming confirmed bookings</h2>
+  <% if (!upcoming.length) { %><p class="empty">None.</p><% } %>
+  <table><tr><th>When</th><th>Venue</th><th>Event</th><th>Club</th></tr>
+    <% upcoming.forEach(function (b) { %><tr><td><%= fmt.dateTime(b.StartTime) %> – <%= fmt.time(b.EndTime) %></td><td><%= b.VenueName %></td><td><%= b.EventTitle %></td><td><%= b.ClubName %></td></tr><% }) %></table>
+</div>
+<%- include('../partials/bottom') %>

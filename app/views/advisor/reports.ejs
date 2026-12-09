@@ -1,0 +1,16 @@
+<%- include('../partials/top') %>
+<h1>Feedback &amp; budgets</h1>
+<p class="sub">Attendance, ratings and budget consumption of the clubs you supervise.</p>
+<div class="card">
+  <h2>Budget consumption</h2>
+  <table><tr><th>Club</th><th>Year</th><th class="num">Allocated</th><th class="num">Spent</th><th class="num">Pending</th><th>Utilization</th></tr>
+    <% budgets.forEach(function (b) { %><tr><td><%= b.ClubName %></td><td><%= b.FiscalYear %>/<%= b.FiscalYear + 1 %></td><td class="num"><%= fmt.money(b.AllocatedAmount) %></td><td class="num"><%= fmt.money(b.SpentAmount) %></td><td class="num"><%= fmt.money(b.PendingAmount) %></td><td><%- bar(b.UtilizationPct, 100, b.UtilizationPct + '%') %></td></tr><% }) %></table>
+</div>
+<div class="card">
+  <h2>Completed events: attendance and ratings</h2>
+  <% if (!feedback.length) { %><p class="empty">No completed events yet.</p><% } %>
+  <table><tr><th>Event</th><th>Club</th><th>Date</th><th class="num">Registered</th><th>Attendance</th><th class="num">Rating</th><th class="num">Reviews</th></tr>
+    <% feedback.forEach(function (e) { %><tr><td><a href="/events/<%= e.EventID %>"><%= e.Title %></a></td><td><%= e.ClubName %></td><td><%= fmt.date(e.StartDateTime) %></td><td class="num"><%= e.RegisteredCount %></td>
+      <td><%- bar(e.AttendanceRatePct || 0, 100, (e.AttendanceRatePct ?? '-') + '%') %></td><td class="num"><%= e.AverageRating ?? '-' %></td><td class="num"><%= e.FeedbackCount %></td></tr><% }) %></table>
+</div>
+<%- include('../partials/bottom') %>

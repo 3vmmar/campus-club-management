@@ -1,0 +1,22 @@
+<%- include('../partials/top') %>
+<h1>Event approvals</h1>
+<p class="sub">Approve or reject the event proposals of the clubs you supervise. A comment is required when rejecting.</p>
+<% if (!pending.length) { %><div class="card empty">No proposals are waiting for you.</div><% } %>
+<% pending.forEach(function (e) { %>
+<div class="card">
+  <div class="head" style="margin-bottom:.5rem"><div><h2 style="margin:0"><%= e.Title %></h2><small><%= e.ClubName %> · <%= e.Category %> · proposed by <%= e.CreatedByName || '-' %> on <%= fmt.date(e.CreatedAt) %></small></div><%- badge(e.Status) %></div>
+  <p style="white-space:pre-line"><%= e.Description || '' %></p>
+  <dl class="facts"><dt>When</dt><dd><%= fmt.dateTime(e.StartDateTime) %> – <%= fmt.time(e.EndDateTime) %></dd><dt>Capacity</dt><dd><%= e.Capacity %> (expected <%= e.ExpectedAttendance ?? '-' %>)</dd><dt>Venue</dt><dd><%= e.VenueName || 'Not requested yet' %></dd></dl>
+  <form method="post" action="/advisor/events/<%= e.EventID %>/decide" class="inline" style="margin-top:.75rem">
+    <label>Comment <input name="comment" maxlength="500" placeholder="Required when rejecting"></label>
+    <button name="decision" value="approve" class="ok">Approve</button>
+    <button name="decision" value="reject" class="danger">Reject</button>
+  </form>
+</div>
+<% }) %>
+<div class="card">
+  <h2>My recent decisions</h2>
+  <% if (!decided.length) { %><p class="empty">None yet.</p><% } %>
+  <table><% decided.forEach(function (e) { %><tr><td><a href="/events/<%= e.EventID %>"><%= e.Title %></a><br><small><%= e.ClubName %></small></td><td><%= fmt.date(e.StartDateTime) %></td><td><%- badge(e.Status) %></td><td><small><%= e.ApprovalComment %></small></td></tr><% }) %></table>
+</div>
+<%- include('../partials/bottom') %>

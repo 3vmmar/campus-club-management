@@ -1,0 +1,22 @@
+<%- include('../partials/top') %>
+<h1>Expense approvals</h1>
+<p class="sub">Approved spending can never exceed a club's allocated budget. A justification is required for every decision.</p>
+<div class="card">
+  <% if (!pending.length) { %><p class="empty">No expense requests are waiting for you.</p><% } else { %>
+  <table><tr><th>Club / event</th><th>Request</th><th class="num">Amount</th><th>Budget left</th><th>Decision</th></tr>
+    <% pending.forEach(function (x) { %><tr>
+      <td><strong><%= x.ClubName %></strong><br><small><%= x.EventTitle %></small></td>
+      <td><%= x.Category %><br><small><%= x.Description %> · <%= x.SubmittedByName %>, <%= fmt.date(x.SubmittedAt) %></small></td>
+      <td class="num"><strong><%= fmt.money(x.Amount) %></strong></td>
+      <td><%- bar(x.SpentAmount, x.AllocatedAmount, fmt.money(x.RemainingAmount) + ' left') %><% if (Number(x.Amount) > Number(x.RemainingAmount)) { %><small style="color:var(--bad)">Exceeds the remaining budget</small><% } %></td>
+      <td><form method="post" action="/advisor/expenses/<%= x.ExpenseID %>/decide" class="stack">
+        <input name="justification" required minlength="3" maxlength="500" placeholder="Justification">
+        <div class="row"><button name="decision" value="approve" class="small ok">Approve</button><button name="decision" value="reject" class="small danger">Reject</button></div></form></td>
+    </tr><% }) %></table>
+  <% } %>
+</div>
+<div class="card">
+  <h2>My recent decisions</h2>
+  <table><% decided.forEach(function (x) { %><tr><td><%= x.ClubName %><br><small><%= x.EventTitle %></small></td><td><%= x.Category %></td><td class="num"><%= fmt.money(x.Amount) %></td><td><%- badge(x.Status) %></td><td><small><%= x.Justification %></small></td></tr><% }) %></table>
+</div>
+<%- include('../partials/bottom') %>

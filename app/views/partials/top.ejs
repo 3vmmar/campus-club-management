@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> · Campus Clubs</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<%
+  const ICONS = {
+    home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v12h13V9"/><path d="M10 21v-6h4v6"/>',
+    clubs: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14.8c1.9.7 3.1 2.5 3.5 5.2"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    activity: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+    megaphone: '<path d="M3 10v4a1 1 0 0 0 1 1h3l6 4V5L7 9H4a1 1 0 0 0-1 1z"/><path d="M17 9a4 4 0 0 1 0 6"/><path d="M19.5 6.5a7.5 7.5 0 0 1 0 11"/>',
+    grid: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+    wallet: '<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/>',
+    chart: '<path d="M3 21h18"/><path d="M6.5 17v-5M11.5 17V6M16.5 17v-8"/>',
+    edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+    check: '<rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="m8 12 3 3 5-6"/>',
+    receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+    building: '<path d="M4 21V5l8-2v18M12 7l8 2v12M2 21h20"/><path d="M7.5 9h1M7.5 13h1M15.5 12h1M15.5 16h1"/>',
+    booking: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/>',
+    users: '<circle cx="10" cy="8" r="4"/><path d="M3 21c.9-4 3.7-6 7-6 1.4 0 2.7.3 3.8 1"/><path d="M18 14v6M15 17h6"/>',
+    report: '<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',
+    star: '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>',
+    account: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+    logout: '<path d="M14 4h5v16h-5"/><path d="M9 8l-4 4 4 4M5 12h10"/>'
+  };
+  const icon = (name) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+  const nav = (href, label, exact, ic) => `<a href="${href}" class="${(exact ? path === href : path.startsWith(href)) ? 'active' : ''}">${icon(ic)}<span>${label}</span></a>`;
+  const initials = me ? me.name.split(' ').map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase() : '';
+%>
+<% if (me) { %>
+<div class="shell">
+  <aside class="side">
+    <a class="brand" href="/"><span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="M6.5 9.8v4.7c0 1.7 2.5 3.5 5.5 3.5s5.5-1.8 5.5-3.5V9.8"/><path d="M21 7.5V13"/></svg></span><span>Campus Clubs<small>Club &amp; Event Management</small></span></a>
+    <nav>
+      <% if (me.type === 'Student') { %>
+        <div class="nav-h">Student</div>
+        <%- nav('/student', 'Home', true, 'home') %>
+        <%- nav('/clubs', 'Browse clubs', false, 'clubs') %>
+        <%- nav('/events', 'Upcoming events', false, 'calendar') %>
+        <%- nav('/me/activity', 'My activity', false, 'activity') %>
+        <%- nav('/announcements', 'Announcements', false, 'megaphone') %>
+        <% leaderClubs.forEach(function (lc) { const b = '/leader/' + lc.ClubID; %>
+          <div class="nav-h">Leader · <%= lc.Name %></div>
+          <%- nav(b, 'Club dashboard', true, 'grid') %>
+          <%- nav(b + '/members', 'Members', false, 'clubs') %>
+          <%- nav(b + '/events', 'Events', false, 'calendar') %>
+          <%- nav(b + '/expenses', 'Budget &amp; expenses', false, 'wallet') %>
+          <%- nav(b + '/announcements', 'Announcements', false, 'megaphone') %>
+          <%- nav(b + '/reports', 'Statistics', false, 'chart') %>
+          <%- nav(b + '/profile', 'Club profile', false, 'edit') %>
+        <% }) %>
+      <% } else if (me.type === 'Advisor') { %>
+        <div class="nav-h">Faculty advisor</div>
+        <%- nav('/advisor', 'Home', true, 'home') %>
+        <%- nav('/advisor/events', 'Event approvals', false, 'check') %>
+        <%- nav('/advisor/expenses', 'Expense approvals', false, 'receipt') %>
+        <%- nav('/advisor/reports', 'Feedback &amp; budgets', false, 'star') %>
+        <%- nav('/announcements', 'Announcements', false, 'megaphone') %>
+      <% } else { %>
+        <div class="nav-h">Administration</div>
+        <%- nav('/admin', 'Home', true, 'home') %>
+        <%- nav('/admin/clubs', 'Clubs', false, 'clubs') %>
+        <%- nav('/admin/bookings', 'Venue bookings', false, 'booking') %>
+        <%- nav('/admin/venues', 'Venues', false, 'building') %>
+        <%- nav('/admin/budgets', 'Budgets', false, 'wallet') %>
+        <%- nav('/admin/users', 'User accounts', false, 'users') %>
+        <%- nav('/admin/announcements', 'Announcements', false, 'megaphone') %>
+        <%- nav('/admin/reports', 'Reports', false, 'report') %>
+      <% } %>
+    </nav>
+    <div class="me">
+      <div class="who"><span class="avatar"><%= initials %></span><div><strong><%= me.name %></strong><small><%= me.type === 'Advisor' ? 'Faculty advisor' : me.type %> · <%= me.username %></small></div></div>
+      <div class="me-links">
+        <a href="/account" class="<%= path.startsWith('/account') ? 'active' : '' %>"><%- icon('account') %><span>My account</span></a>
+        <form method="post" action="/logout"><button class="link"><%- icon('logout') %><span>Log out</span></button></form>
+      </div>
+    </div>
+  </aside>
+  <main class="main">
+<% } else { %>
+<div class="auth-wrap">
+  <aside class="auth-side">
+    <a class="brand" href="/"><span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="M6.5 9.8v4.7c0 1.7 2.5 3.5 5.5 3.5s5.5-1.8 5.5-3.5V9.8"/><path d="M21 7.5V13"/></svg></span><span>Campus Clubs<small>Club &amp; Event Management</small></span></a>
+    <div class="auth-copy">
+      <h2>Every club, event and budget on campus in one place.</h2>
+      <ul class="auth-points">
+        <li><%- icon('clubs') %><span><b>Students</b> join clubs, register for events and rate them.</span></li>
+        <li><%- icon('calendar') %><span><b>Club leaders</b> run members, events, venues and expenses.</span></li>
+        <li><%- icon('check') %><span><b>Faculty advisors</b> approve events and spending.</span></li>
+        <li><%- icon('report') %><span><b>Student affairs</b> manages clubs, budgets, venues and reports.</span></li>
+      </ul>
+    </div>
+    <small class="auth-foot">CSAI 202 · Introduction to Database Systems</small>
+  </aside>
+<main class="auth">
+<% } %>
+  <% flash.forEach(function (f) { %>
+    <div class="flash <%= f.type %>"><%= f.text %></div>
+  <% }) %>

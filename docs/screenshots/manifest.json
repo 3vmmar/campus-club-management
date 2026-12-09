@@ -1,0 +1,338 @@
+[
+  {
+    "n": 1,
+    "file": "01_login.png",
+    "title": "Login",
+    "role": "Guest",
+    "url": "/login",
+    "error": false
+  },
+  {
+    "n": 2,
+    "file": "02_signup.png",
+    "title": "Student sign-up",
+    "role": "Guest",
+    "url": "/signup",
+    "error": false
+  },
+  {
+    "n": 3,
+    "file": "03_login_error.png",
+    "title": "Login with a wrong password",
+    "role": "Guest",
+    "url": "/login",
+    "error": false
+  },
+  {
+    "n": 4,
+    "file": "04_forced_password_change.png",
+    "title": "Forced password change at first login",
+    "role": "First admin",
+    "url": "/account/password",
+    "error": false
+  },
+  {
+    "n": 5,
+    "file": "05_student_dashboard.png",
+    "title": "Student dashboard",
+    "role": "Student",
+    "url": "/student",
+    "error": false
+  },
+  {
+    "n": 6,
+    "file": "06_student_clubs.png",
+    "title": "Browse clubs (search, filter, sort)",
+    "role": "Student",
+    "url": "/clubs",
+    "error": false
+  },
+  {
+    "n": 7,
+    "file": "07_student_club.png",
+    "title": "Club page with apply / leave",
+    "role": "Student",
+    "url": "/clubs/1",
+    "error": false
+  },
+  {
+    "n": 8,
+    "file": "08_student_club_request.png",
+    "title": "Request a new club",
+    "role": "Student",
+    "url": "/clubs/request",
+    "error": false
+  },
+  {
+    "n": 9,
+    "file": "09_student_events.png",
+    "title": "Upcoming events with filters",
+    "role": "Student",
+    "url": "/events",
+    "error": false
+  },
+  {
+    "n": 10,
+    "file": "10_student_event_full.png",
+    "title": "Event page of a full event",
+    "role": "Student",
+    "url": "/events/26",
+    "error": false
+  },
+  {
+    "n": 11,
+    "file": "11_student_event_feedback.png",
+    "title": "Completed event: feedback and ratings",
+    "role": "Student",
+    "url": "/events/9",
+    "error": false
+  },
+  {
+    "n": 12,
+    "file": "12_student_activity.png",
+    "title": "My activity and points",
+    "role": "Student",
+    "url": "/me/activity",
+    "error": false
+  },
+  {
+    "n": 13,
+    "file": "13_student_announcements.png",
+    "title": "Announcements (read / unread)",
+    "role": "Student",
+    "url": "/announcements",
+    "error": false
+  },
+  {
+    "n": 14,
+    "file": "14_account_profile.png",
+    "title": "My profile",
+    "role": "Student",
+    "url": "/account",
+    "error": false
+  },
+  {
+    "n": 15,
+    "file": "15_account_password.png",
+    "title": "Change password",
+    "role": "Student",
+    "url": "/account/password",
+    "error": false
+  },
+  {
+    "n": 16,
+    "file": "16_leader_dashboard.png",
+    "title": "Club leader dashboard",
+    "role": "Club leader",
+    "url": "/leader/1",
+    "error": false
+  },
+  {
+    "n": 17,
+    "file": "17_leader_members.png",
+    "title": "Members: applications and board roles",
+    "role": "Club leader",
+    "url": "/leader/1/members",
+    "error": false
+  },
+  {
+    "n": 18,
+    "file": "18_leader_events.png",
+    "title": "Club events",
+    "role": "Club leader",
+    "url": "/leader/1/events",
+    "error": false
+  },
+  {
+    "n": 19,
+    "file": "19_leader_event_new.png",
+    "title": "Propose an event",
+    "role": "Club leader",
+    "url": "/leader/1/events/new",
+    "error": false
+  },
+  {
+    "n": 20,
+    "file": "20_leader_event.png",
+    "title": "Event management: venue, attendance, expenses, notify",
+    "role": "Club leader",
+    "url": "/leader/1/events/9",
+    "error": false
+  },
+  {
+    "n": 21,
+    "file": "21_leader_expenses.png",
+    "title": "Budget and expense requests",
+    "role": "Club leader",
+    "url": "/leader/1/expenses",
+    "error": false
+  },
+  {
+    "n": 22,
+    "file": "22_leader_announcements.png",
+    "title": "Club announcements",
+    "role": "Club leader",
+    "url": "/leader/1/announcements",
+    "error": false
+  },
+  {
+    "n": 23,
+    "file": "23_leader_reports.png",
+    "title": "Club statistics",
+    "role": "Club leader",
+    "url": "/leader/1/reports",
+    "error": false
+  },
+  {
+    "n": 24,
+    "file": "24_leader_profile.png",
+    "title": "Club profile",
+    "role": "Club leader",
+    "url": "/leader/1/profile",
+    "error": false
+  },
+  {
+    "n": 25,
+    "file": "25_advisor_dashboard.png",
+    "title": "Supervised clubs",
+    "role": "Faculty advisor",
+    "url": "/advisor",
+    "error": false
+  },
+  {
+    "n": 26,
+    "file": "26_advisor_club.png",
+    "title": "Club follow-up and notes",
+    "role": "Faculty advisor",
+    "url": "/advisor/clubs/1",
+    "error": false
+  },
+  {
+    "n": 27,
+    "file": "27_advisor_events.png",
+    "title": "Event approvals",
+    "role": "Faculty advisor",
+    "url": "/advisor/events",
+    "error": false
+  },
+  {
+    "n": 28,
+    "file": "28_advisor_expenses.png",
+    "title": "Expense approvals (budget check)",
+    "role": "Faculty advisor",
+    "url": "/advisor/expenses",
+    "error": false
+  },
+  {
+    "n": 29,
+    "file": "29_advisor_reports.png",
+    "title": "Feedback and budget reports",
+    "role": "Faculty advisor",
+    "url": "/advisor/reports",
+    "error": false
+  },
+  {
+    "n": 30,
+    "file": "30_admin_dashboard.png",
+    "title": "Student affairs overview",
+    "role": "Admin",
+    "url": "/admin",
+    "error": false
+  },
+  {
+    "n": 31,
+    "file": "31_admin_users.png",
+    "title": "User accounts",
+    "role": "Admin",
+    "url": "/admin/users",
+    "error": false
+  },
+  {
+    "n": 32,
+    "file": "32_admin_user_new_admin.png",
+    "title": "Create an admin",
+    "role": "Admin",
+    "url": "/admin/users/new?type=Admin",
+    "error": false
+  },
+  {
+    "n": 33,
+    "file": "33_admin_user_new_advisor.png",
+    "title": "Create a faculty advisor",
+    "role": "Admin",
+    "url": "/admin/users/new?type=Advisor",
+    "error": false
+  },
+  {
+    "n": 34,
+    "file": "34_admin_clubs.png",
+    "title": "Clubs and advisor assignment",
+    "role": "Admin",
+    "url": "/admin/clubs",
+    "error": false
+  },
+  {
+    "n": 35,
+    "file": "35_admin_club_request.png",
+    "title": "Club founding request",
+    "role": "Admin",
+    "url": "/admin/clubs/14",
+    "error": false
+  },
+  {
+    "n": 36,
+    "file": "36_admin_club.png",
+    "title": "Club administration",
+    "role": "Admin",
+    "url": "/admin/clubs/1",
+    "error": false
+  },
+  {
+    "n": 37,
+    "file": "37_admin_budgets.png",
+    "title": "Budgets",
+    "role": "Admin",
+    "url": "/admin/budgets",
+    "error": false
+  },
+  {
+    "n": 38,
+    "file": "38_admin_venues.png",
+    "title": "Venues",
+    "role": "Admin",
+    "url": "/admin/venues",
+    "error": false
+  },
+  {
+    "n": 39,
+    "file": "39_admin_venue_form.png",
+    "title": "Edit a venue and its facilities",
+    "role": "Admin",
+    "url": "/admin/venues/1/edit",
+    "error": false
+  },
+  {
+    "n": 40,
+    "file": "40_admin_bookings.png",
+    "title": "Venue booking requests and conflicts",
+    "role": "Admin",
+    "url": "/admin/bookings",
+    "error": false
+  },
+  {
+    "n": 41,
+    "file": "41_admin_announcements.png",
+    "title": "University announcements",
+    "role": "Admin",
+    "url": "/admin/announcements",
+    "error": false
+  },
+  {
+    "n": 42,
+    "file": "42_admin_reports.png",
+    "title": "Reports",
+    "role": "Admin",
+    "url": "/admin/reports",
+    "error": false
+  }
+]

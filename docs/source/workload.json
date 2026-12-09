@@ -1,0 +1,85 @@
+{
+  "_instructions": "Workload split equally between the three team members. Rebuild with: node docs/source/build_reports.js",
+  "members": [
+    "Ammar Ahmed",
+    "Yasmin Badran",
+    "Amany Abdelazeem"
+  ],
+  "share": {
+    "Ammar Ahmed": "33.3% (one third)",
+    "Yasmin Badran": "33.3% (one third)",
+    "Amany Abdelazeem": "33.3% (one third)"
+  },
+  "tasks": [
+    {
+      "phase": "Analysis",
+      "task": "Project idea, problem definition and proposal report",
+      "by": "All three members, equal share"
+    },
+    {
+      "phase": "Design",
+      "task": "ER diagram (entities, relationships, EER specialization)",
+      "by": "All three members, equal share"
+    },
+    {
+      "phase": "Design",
+      "task": "Mapping to relations, schema diagram and data dictionary",
+      "by": "All three members, equal share"
+    },
+    {
+      "phase": "Design",
+      "task": "SQL Server creation script and integrity rules",
+      "by": "All three members, equal share"
+    },
+    {
+      "phase": "Implementation",
+      "task": "MySQL database, triggers and views",
+      "by": "All three members, equal share"
+    },
+    {
+      "phase": "Implementation",
+      "task": "Sample data generation",
+      "by": "All three members, equal share"
+    },
+    {
+      "phase": "Implementation",
+      "task": "Application queries (.sql file)",
+      "by": "All three members, equal share"
+    },
+    {
+      "phase": "Implementation",
+      "task": "Accounts: sign-up, login, password change, admin-created accounts",
+      "by": "All three members, equal share"
+    },
+    {
+      "phase": "Implementation",
+      "task": "Student screens",
+      "by": "All three members, equal share"
+    },
+    {
+      "phase": "Implementation",
+      "task": "Club leader screens",
+      "by": "All three members, equal share"
+    },
+    {
+      "phase": "Implementation",
+      "task": "Faculty advisor screens",
+      "by": "All three members, equal share"
+    },
+    {
+      "phase": "Implementation",
+      "task": "Admin screens and reports",
+      "by": "All three members, equal share"
+    },
+    {
+      "phase": "Implementation",
+      "task": "Input validation and testing",
+      "by": "All three members, equal share"
+    },
+    {
+      "phase": "Delivery",
+      "task": "Reports, screenshots and demo video",
+      "by": "All three members, equal share"
+    }
+  ]
+}

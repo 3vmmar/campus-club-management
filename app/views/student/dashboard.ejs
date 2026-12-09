@@ -1,0 +1,49 @@
+<%- include('../partials/top') %>
+<h1>Welcome, <%= me.name.split(' ')[0] %></h1>
+<p class="sub">Your clubs, upcoming events and news in one place.</p>
+<div class="grid g4" style="margin-bottom:1.25rem">
+  <div class="kpi"><b><%= points ? points.ActivityPoints : 0 %></b><span>Activity points</span></div>
+  <div class="kpi"><b><%= clubs.length %></b><span>Clubs joined</span></div>
+  <div class="kpi"><b><%= points ? points.AttendedEvents : 0 %></b><span>Events attended</span></div>
+  <div class="kpi"><b><%= unreadCount %></b><span>Unread announcements</span></div>
+</div>
+<div class="grid g2">
+  <div>
+    <div class="card">
+      <div class="head" style="margin-bottom:.5rem"><h2>My upcoming events</h2><a href="/events">Find events</a></div>
+      <% if (!upcoming.length) { %><p class="empty">You are not registered for any upcoming event.</p><% } %>
+      <table><% upcoming.forEach(function (e) { %>
+        <tr><td><a href="/events/<%= e.EventID %>"><%= e.Title %></a><br><small><%= e.ClubName %></small></td>
+          <td><%= fmt.dateTime(e.StartDateTime) %><br><small><%= e.VenueName || 'Venue to be confirmed' %></small></td></tr>
+      <% }) %></table>
+    </div>
+    <% if (toRate.length) { %>
+    <div class="card">
+      <h2>Rate the events you attended</h2>
+      <table><% toRate.forEach(function (e) { %>
+        <tr><td><a href="/events/<%= e.EventID %>"><%= e.Title %></a></td><td><%= fmt.date(e.StartDateTime) %></td><td class="num"><a class="btn small sec" href="/events/<%= e.EventID %>#feedback">Rate</a></td></tr>
+      <% }) %></table>
+    </div>
+    <% } %>
+  </div>
+  <div>
+    <div class="card">
+      <div class="head" style="margin-bottom:.5rem"><h2>My clubs</h2><a href="/clubs">Browse clubs</a></div>
+      <% if (!clubs.length) { %><p class="empty">You have not joined a club yet.</p><% } %>
+      <table><% clubs.forEach(function (c) { %>
+        <tr><td><a href="/clubs/<%= c.ClubID %>"><%= c.Name %></a></td><td><%- badge(c.Role) %></td></tr>
+      <% }) %>
+      <% pendingApps.forEach(function (c) { %>
+        <tr><td><a href="/clubs/<%= c.ClubID %>"><%= c.Name %></a></td><td><%- badge('Pending') %> <small>application</small></td></tr>
+      <% }) %></table>
+    </div>
+    <div class="card">
+      <div class="head" style="margin-bottom:.5rem"><h2>Unread announcements</h2><a href="/announcements">See all</a></div>
+      <% if (!unread.length) { %><p class="empty">You are up to date.</p><% } %>
+      <% unread.forEach(function (a) { %>
+        <div class="ann unread"><h3><%= a.Title %></h3><small><%= a.ClubName || a.AuthorName %> · <%= fmt.date(a.PublishedAt) %></small></div>
+      <% }) %>
+    </div>
+  </div>
+</div>
+<%- include('../partials/bottom') %>

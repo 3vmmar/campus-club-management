@@ -1,0 +1,23 @@
+<%- include('../partials/top') %>
+<h1>Club announcements</h1>
+<p class="sub">Messages to all active members of <%= club.Name %> and to registrants of its events.</p>
+<div class="grid g2">
+  <div class="card">
+    <h2>New announcement to members</h2>
+    <form method="post" action="/leader/<%= club.ClubID %>/announcements" class="stack">
+      <label>Title <input name="title" required minlength="3" maxlength="150" value="<%= form.title || '' %>"></label>
+      <label>Message <textarea name="body" required minlength="5" maxlength="4000"><%= form.body || '' %></textarea></label>
+      <div><button>Publish</button></div>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Published</h2>
+    <% if (!list.length) { %><p class="empty">Nothing published yet.</p><% } %>
+    <% list.forEach(function (a) { %>
+      <div class="ann"><h3><%= a.Title %></h3>
+        <small><%= a.AuthorName %> · <%= a.Audience === 'ClubMembers' ? 'club members' : 'registrants of ' + a.EventTitle %> · <%= fmt.dateTime(a.PublishedAt) %> · read by <%= a.ReadCount %></small>
+        <p style="margin:.3rem 0 0; white-space:pre-line"><%= a.Body %></p></div>
+    <% }) %>
+  </div>
+</div>
+<%- include('../partials/bottom') %>

@@ -1,0 +1,53 @@
+<%- include('../partials/top') %>
+<% const stars = function (n) { return '★'.repeat(n) + '☆'.repeat(5 - n); }; const left = ev.Capacity - ev.RegisteredCount; %>
+<div class="head">
+  <div><h1><%= ev.Title %></h1>
+    <div class="row"><a href="<%= me.type === 'Student' ? '/clubs/' + ev.ClubID : '#' %>"><%= ev.ClubName %></a><span class="badge"><%= ev.Category %></span><%- badge(ev.Status) %></div></div>
+  <% if (me.type === 'Student') { %>
+  <div class="row">
+    <% if (reg && reg.Status === 'Registered') { %>
+      <%- badge('Registered') %>
+      <% if (!started) { %><form method="post" action="/events/<%= ev.EventID %>/cancel" data-confirm="Cancel your registration?"><button class="danger small">Cancel registration</button></form><% } %>
+    <% } else if (ev.Status === 'Approved' && !started && left > 0) { %>
+      <form method="post" action="/events/<%= ev.EventID %>/register"><button>Register</button></form>
+    <% } else if (ev.Status === 'Approved' && !started) { %><span class="badge b-cancelled">Full</span><% } %>
+  </div>
+  <% } %>
+</div>
+<div class="grid g2">
+  <div class="card">
+    <h2>Details</h2>
+    <p style="white-space:pre-line"><%= ev.Description || '' %></p>
+    <dl class="facts">
+      <dt>Starts</dt><dd><%= fmt.dateTime(ev.StartDateTime) %></dd>
+      <dt>Ends</dt><dd><%= fmt.dateTime(ev.EndDateTime) %></dd>
+      <dt>Venue</dt><dd><%= ev.VenueName ? ev.VenueName + ' (' + ev.Building + (ev.RoomNumber ? ', ' + ev.RoomNumber : '') + ')' : 'To be confirmed' %></dd>
+      <dt>Seats</dt><dd><%= ev.RegisteredCount %> registered of <%= ev.Capacity %></dd>
+      <% if (ev.Status === 'Completed') { %><dt>Attendance</dt><dd><%= ev.AttendedCount %> attended (<%= ev.AttendanceRatePct ?? '-' %>%)</dd><% } %>
+      <dt>Rating</dt><dd><%= ev.AverageRating ? ev.AverageRating + ' / 5 from ' + ev.FeedbackCount + ' students' : 'No ratings yet' %></dd>
+    </dl>
+    <% if (reg) { %><p style="margin-bottom:0"><small>Your registration: <%- badge(reg.Status) %> · attendance <%- badge(reg.AttendanceStatus) %></small></p><% } %>
+  </div>
+  <div>
+    <% if (me.type === 'Student' && reg && reg.AttendanceStatus === 'Attended') { %>
+    <div class="card" id="feedback">
+      <h2><%= fb ? 'Your feedback' : 'Rate this event' %></h2>
+      <form method="post" action="/events/<%= ev.EventID %>/feedback" class="stack">
+        <label>Rating
+          <select name="rating" required><% for (let r = 5; r >= 1; r--) { %><option value="<%= r %>" <%= fb && fb.Rating === r ? 'selected' : '' %>><%= stars(r) %> (<%= r %>)</option><% } %></select></label>
+        <label>Comment <small>(optional)</small><textarea name="comment" maxlength="1000"><%= fb ? (fb.Comment || '') : '' %></textarea></label>
+        <div><button><%= fb ? 'Update feedback' : 'Send feedback' %></button></div>
+      </form>
+    </div>
+    <% } %>
+    <div class="card">
+      <h2>What students said</h2>
+      <% if (!feedbackList.length) { %><p class="empty">No feedback yet.</p><% } %>
+      <% feedbackList.slice(0, 8).forEach(function (f) { %>
+        <div class="ann"><span class="stars"><%= stars(f.Rating) %></span> <small><%= f.StudentName %> · <%= fmt.date(f.SubmittedAt) %></small>
+          <% if (f.Comment) { %><p style="margin:.25rem 0 0"><%= f.Comment %></p><% } %></div>
+      <% }) %>
+    </div>
+  </div>
+</div>
+<%- include('../partials/bottom') %>

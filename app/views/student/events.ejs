@@ -1,0 +1,29 @@
+<%- include('../partials/top') %>
+<h1>Upcoming events</h1>
+<p class="sub">Approved events that are open for registration.</p>
+<form class="card inline" method="get" action="/events">
+  <label>Search <input name="q" value="<%= f.q %>" placeholder="Event title"></label>
+  <label>From <input type="date" name="from" value="<%= f.from %>"></label>
+  <label>To <input type="date" name="to" value="<%= f.to %>"></label>
+  <label>Club <select name="club"><option value="0">All clubs</option><% clubs.forEach(function (c) { %><option value="<%= c.ClubID %>" <%= f.club === c.ClubID ? 'selected' : '' %>><%= c.Name %></option><% }) %></select></label>
+  <label>Category <select name="category"><option value="">All</option><% C.eventCategories.forEach(function (c) { %><option <%= f.category === c ? 'selected' : '' %>><%= c %></option><% }) %></select></label>
+  <button>Filter</button>
+</form>
+<div class="card">
+  <% if (!events.length) { %><p class="empty">No events match these filters.</p><% } else { %>
+  <table>
+    <tr><th>Event</th><th>When</th><th>Where</th><th class="num">Seats</th><th></th></tr>
+    <% events.forEach(function (e) { const left = e.Capacity - e.RegisteredCount; %>
+    <tr>
+      <td><a href="/events/<%= e.EventID %>"><strong><%= e.Title %></strong></a><br><small><%= e.ClubName %> · <%= e.Category %></small></td>
+      <td><%= fmt.dateTime(e.StartDateTime) %><br><small>until <%= fmt.time(e.EndDateTime) %></small></td>
+      <td><%= e.VenueName || 'To be confirmed' %></td>
+      <td class="num"><%= left > 0 ? left + ' of ' + e.Capacity + ' left' : 'Full' %></td>
+      <td class="num"><% if (e.MyStatus === 'Registered') { %><%- badge('Registered') %><% } else if (left > 0) { %>
+        <form method="post" action="/events/<%= e.EventID %>/register"><button class="small">Register</button></form><% } %></td>
+    </tr>
+    <% }) %>
+  </table>
+  <% } %>
+</div>
+<%- include('../partials/bottom') %>

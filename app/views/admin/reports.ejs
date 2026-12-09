@@ -1,0 +1,67 @@
+<%- include('../partials/top') %>
+<div class="head"><div><h1>Reports</h1><p class="sub">Statistical and managerial reports for the whole campus.</p></div>
+  <div class="row"><form method="get" action="/admin/reports" class="inline"><label>Fiscal year <select name="fy" onchange="this.form.submit()"><% years.forEach(function (y) { %><option value="<%= y %>" <%= y === fy ? 'selected' : '' %>><%= y %>/<%= y + 1 %></option><% }) %></select></label></form>
+  <button class="sec" onclick="window.print()">Print</button></div></div>
+
+<div class="grid g4" style="margin-bottom:1.25rem">
+  <div class="kpi"><b><%= k.ActiveClubs %></b><span>Active clubs</span></div>
+  <div class="kpi"><b><%= Math.round(100 * k.StudentsInClubs / Math.max(1, k.Students)) %>%</b><span>Students in a club (<%= k.StudentsInClubs %> of <%= k.Students %>)</span></div>
+  <div class="kpi"><b><%= k.AttendanceRatePct ?? '-' %>%</b><span>Overall attendance rate</span></div>
+  <div class="kpi"><b><%= fmt.money(k.Spent) %></b><span>Spent of <%= fmt.money(k.Allocated) %> (<%= fy %>/<%= fy + 1 %>)</span></div>
+</div>
+
+<div class="card">
+  <h2>1. Club engagement</h2>
+  <table><tr><th>Club</th><th>Status</th><th class="num">Members</th><th class="num">Events</th><th>Attendance rate</th><th class="num">Rating</th><th>Budget used</th></tr>
+    <% clubs.forEach(function (c) { %><tr><td><a href="/admin/clubs/<%= c.ClubID %>"><%= c.Name %></a><br><small><%= c.Category %></small></td><td><%- badge(c.Status) %></td><td class="num"><%= c.MemberCount %></td><td class="num"><%= c.EventCount %></td>
+      <td><%- bar(c.AttendanceRatePct || 0, 100, (c.AttendanceRatePct ?? '-') + '%') %></td><td class="num"><%= c.AvgRating ?? '-' %></td><td><%- c.UtilizationPct !== null ? bar(c.UtilizationPct, 100, c.UtilizationPct + '%') : '-' %></td></tr><% }) %></table>
+</div>
+
+<div class="grid g2">
+  <div class="card">
+    <h2>2. Events per month</h2>
+    <% const maxR = Math.max(1, ...months.map(function (m) { return Number(m.Registrations); })); %>
+    <table><tr><th>Month</th><th class="num">Events</th><th>Registrations</th><th class="num">Attended</th></tr>
+      <% months.forEach(function (m) { %><tr><td><%= m.Month %></td><td class="num"><%= m.Events %></td><td><%- bar(m.Registrations, maxR, m.Registrations) %></td><td class="num"><%= m.Attended %></td></tr><% }) %></table>
+  </div>
+  <div class="card">
+    <h2>3. Attendance by event category</h2>
+    <table><tr><th>Category</th><th class="num">Events</th><th>Attendance rate</th><th class="num">Rating</th></tr>
+      <% categories.forEach(function (c) { %><tr><td><%= c.Category %></td><td class="num"><%= c.Events %></td><td><%- bar(c.AttendanceRatePct || 0, 100, (c.AttendanceRatePct ?? '-') + '%') %></td><td class="num"><%= c.AvgRating ?? '-' %></td></tr><% }) %></table>
+  </div>
+</div>
+
+<div class="grid g2">
+  <div class="card">
+    <h2>4. Budget: allocated vs spent (<%= fy %>/<%= fy + 1 %>)</h2>
+    <table><tr><th>Club</th><th class="num">Allocated</th><th class="num">Spent</th><th>Utilization</th></tr>
+      <% budgets.forEach(function (b) { %><tr><td><%= b.ClubName %></td><td class="num"><%= fmt.money(b.AllocatedAmount) %></td><td class="num"><%= fmt.money(b.SpentAmount) %></td><td><%- bar(b.UtilizationPct, 100, b.UtilizationPct + '%') %></td></tr><% }) %></table>
+  </div>
+  <div class="card">
+    <h2>5. Spending by expense category</h2>
+    <% const maxS = Math.max(1, ...spending.map(function (s) { return Number(s.ApprovedAmount); })); %>
+    <table><tr><th>Category</th><th class="num">Requests</th><th class="num">Approved</th><th>Approved amount</th></tr>
+      <% spending.forEach(function (s) { %><tr><td><%= s.Category %></td><td class="num"><%= s.Requests %></td><td class="num"><%= s.Approved %></td><td><%- bar(s.ApprovedAmount, maxS, fmt.money(s.ApprovedAmount)) %></td></tr><% }) %></table>
+  </div>
+</div>
+
+<div class="grid g2">
+  <div class="card">
+    <h2>6. Venue usage</h2>
+    <% const maxH = Math.max(1, ...venues.map(function (v) { return Number(v.BookedHours); })); %>
+    <table><tr><th>Venue</th><th class="num">Capacity</th><th class="num">Bookings</th><th>Booked hours</th></tr>
+      <% venues.forEach(function (v) { %><tr><td><%= v.VenueName %> <%- v.Status !== 'Active' ? badge(v.Status) : '' %></td><td class="num"><%= v.Capacity %></td><td class="num"><%= v.ConfirmedBookings %></td><td><%- bar(v.BookedHours, maxH, v.BookedHours + ' h') %></td></tr><% }) %></table>
+  </div>
+  <div class="card">
+    <h2>7. Most active students</h2>
+    <table><tr><th>#</th><th>Student</th><th>Major</th><th class="num">Attended</th><th class="num">Points</th></tr>
+      <% top.forEach(function (s, i) { %><tr><td><%= i + 1 %></td><td><%= s.StudentName %></td><td><small><%= s.Major %></small></td><td class="num"><%= s.AttendedEvents %></td><td class="num"><strong><%= s.ActivityPoints %></strong></td></tr><% }) %></table>
+  </div>
+</div>
+
+<div class="card">
+  <h2>8. Participation by major</h2>
+  <table><tr><th>Major</th><th class="num">Students</th><th>In at least one club</th><th class="num">Avg activity points</th></tr>
+    <% majors.forEach(function (m) { %><tr><td><%= m.Major %></td><td class="num"><%= m.Students %></td><td><%- bar(m.InClubs, m.Students, m.InClubs + ' of ' + m.Students) %></td><td class="num"><%= m.AvgPoints %></td></tr><% }) %></table>
+</div>
+<%- include('../partials/bottom') %>

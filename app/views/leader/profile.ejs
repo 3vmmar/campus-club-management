@@ -1,0 +1,14 @@
+<%- include('../partials/top') %>
+<h1>Club profile</h1>
+<p class="sub">What students see on the club page. The name can only be changed by the administration.</p>
+<div class="card" style="max-width:720px">
+  <form method="post" action="/leader/<%= club.ClubID %>/profile" class="stack">
+    <label>Name <input value="<%= clubInfo.Name %>" disabled></label>
+    <label>Category <select name="category" required><% C.clubCategories.forEach(function (c) { %><option <%= (form.category || clubInfo.Category) === c ? 'selected' : '' %>><%= c %></option><% }) %></select></label>
+    <label>Description <textarea name="description" required minlength="20" maxlength="1000"><%= form.description || clubInfo.Description || '' %></textarea></label>
+    <label>Meeting schedule <input name="meetingSchedule" value="<%= form.meetingSchedule || clubInfo.MeetingSchedule || '' %>" maxlength="100"></label>
+    <label>Contact e-mail <input name="contactEmail" type="email" value="<%= form.contactEmail || clubInfo.ContactEmail || '' %>" maxlength="100"></label>
+    <div><button>Save profile</button></div>
+  </form>
+</div>
+<%- include('../partials/bottom') %>

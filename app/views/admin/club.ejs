@@ -1,0 +1,62 @@
+<%- include('../partials/top') %>
+<div class="head"><div><h1><%= club.Name %></h1><div class="row"><span class="badge"><%= club.Category %></span><%- badge(club.Status) %></div></div>
+  <div class="row">
+    <% if (club.Status === 'Pending') { %>
+      <form method="post" action="/admin/clubs/<%= club.ClubID %>/decide"><input type="hidden" name="decision" value="approve"><button class="ok">Approve club</button></form>
+      <form method="post" action="/admin/clubs/<%= club.ClubID %>/decide" data-confirm="Reject this club request?"><input type="hidden" name="decision" value="reject"><button class="danger">Reject</button></form>
+    <% } else if (club.Status === 'Active') { %>
+      <form method="post" action="/admin/clubs/<%= club.ClubID %>/status" data-confirm="Suspend this club? Its leaders will not be able to create events."><input type="hidden" name="status" value="Suspended"><button class="danger">Suspend</button></form>
+      <form method="post" action="/admin/clubs/<%= club.ClubID %>/status" data-confirm="Close this club permanently?"><input type="hidden" name="status" value="Closed"><button class="danger">Close</button></form>
+    <% } else if (club.Status === 'Suspended') { %>
+      <form method="post" action="/admin/clubs/<%= club.ClubID %>/status"><input type="hidden" name="status" value="Active"><button class="ok">Reactivate</button></form>
+      <form method="post" action="/admin/clubs/<%= club.ClubID %>/status" data-confirm="Close this club permanently?"><input type="hidden" name="status" value="Closed"><button class="danger">Close</button></form>
+    <% } %>
+  </div></div>
+<div class="grid g2">
+  <div class="card">
+    <h2>Details</h2>
+    <p><%= club.Description %></p>
+    <dl class="facts">
+      <dt>Founded by</dt><dd><%= club.FounderName %> (request <%= fmt.date(club.RequestDate) %>)</dd>
+      <dt>Decision</dt><dd><%= club.ApprovalDecisionDate ? fmt.date(club.ApprovalDecisionDate) : 'Pending' %></dd>
+      <dt>Meetings</dt><dd><%= club.MeetingSchedule || '-' %></dd><dt>Contact</dt><dd><%= club.ContactEmail || '-' %></dd>
+      <dt>Members</dt><dd><%= club.MemberCount %></dd><dt>Events</dt><dd><%= club.EventCount %></dd><dt>Avg rating</dt><dd><%= club.AvgRating ?? '-' %></dd>
+    </dl>
+    <h3 style="margin-top:1rem">Board</h3>
+    <table><% board.forEach(function (b) { %><tr><td><%= b.Name %></td><td><%- badge(b.Role) %></td></tr><% }) %></table>
+  </div>
+  <div>
+    <% if (['Active', 'Suspended'].includes(club.Status)) { %>
+    <div class="card">
+      <h2>Faculty advisor</h2>
+      <p><%= club.AdvisorName ? club.AdvisorTitle + ' ' + club.AdvisorName + ' since ' + fmt.date(club.AdvisorAssignedDate) : 'No advisor assigned.' %></p>
+      <form class="inline" method="post" action="/admin/clubs/<%= club.ClubID %>/advisor">
+        <label>Assign / reassign <select name="advisorId" required><option value="">Choose</option><% advisors.forEach(function (a) { %><option value="<%= a.UserID %>" <%= a.UserID === club.AdvisorID ? 'selected' : '' %>><%= a.Name %> · <%= a.Department %> (<%= a.ClubCount %> clubs)</option><% }) %></select></label>
+        <button>Save</button></form>
+    </div>
+    <div class="card">
+      <h2>Budget</h2>
+      <% budgets.forEach(function (bu) { %><p style="margin:.2rem 0"><small><%= bu.FiscalYear %>/<%= bu.FiscalYear + 1 %></small></p><%- bar(bu.SpentAmount, bu.AllocatedAmount, fmt.money(bu.SpentAmount) + ' of ' + fmt.money(bu.AllocatedAmount)) %><% }) %>
+      <form class="inline" method="post" action="/admin/budgets" style="margin-top:.75rem">
+        <input type="hidden" name="clubId" value="<%= club.ClubID %>">
+        <label>Fiscal year <input type="number" name="fy" value="<%= fy %>" min="2000" max="2100" required></label>
+        <label>Amount (EGP) <input name="amount" inputmode="decimal" required></label>
+        <label>Notes <input name="notes" maxlength="500"></label>
+        <button>Allocate / adjust</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2>Advisor notes</h2>
+      <% if (!notes.length) { %><p class="empty">No notes.</p><% } %>
+      <% notes.forEach(function (n) { %><div class="note <%= n.NoteType === 'Warning' ? 'warning' : '' %>"><%- badge(n.NoteType) %> <small><%= n.AdvisorName %> · <%= fmt.date(n.CreatedAt) %></small><div><%= n.Content %></div></div><% }) %>
+    </div>
+    <% } %>
+  </div>
+</div>
+<% if (events.length) { %>
+<div class="card"><h2>Events</h2>
+  <table><tr><th>Event</th><th>Date</th><th>Status</th><th class="num">Registered</th><th class="num">Rating</th></tr>
+    <% events.forEach(function (e) { %><tr><td><a href="/events/<%= e.EventID %>"><%= e.Title %></a></td><td><%= fmt.date(e.StartDateTime) %></td><td><%- badge(e.Status) %></td><td class="num"><%= e.RegisteredCount %>/<%= e.Capacity %></td><td class="num"><%= e.AverageRating ?? '-' %></td></tr><% }) %></table>
+</div>
+<% } %>
+<%- include('../partials/bottom') %>

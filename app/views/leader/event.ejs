@@ -1,0 +1,117 @@
+<%- include('../partials/top') %>
+<% const b = '/leader/' + club.ClubID + '/events/' + ev.EventID; const live = ['Proposed', 'Approved'].includes(ev.Status); %>
+<div class="head">
+  <div><h1><%= ev.Title %></h1>
+    <div class="row"><%- badge(ev.Status) %><span class="badge"><%= ev.Category %></span><small><%= fmt.dateTime(ev.StartDateTime) %> – <%= fmt.time(ev.EndDateTime) %></small></div></div>
+  <div class="row">
+    <% if (ev.Status === 'Proposed') { %><a class="btn sec" href="<%= b %>/edit">Edit proposal</a><% } %>
+    <% if (ev.Status === 'Approved' && ended) { %><form method="post" action="<%= b %>/complete"><button class="ok">Mark as completed</button></form><% } %>
+    <% if (ev.Status === 'Approved' || ev.Status === 'Completed') { %><a class="btn sec" href="/events/<%= ev.EventID %>">Public page</a><% } %>
+  </div>
+</div>
+
+<div class="grid g2">
+  <div class="card">
+    <h2>Overview</h2>
+    <dl class="facts">
+      <dt>Proposed by</dt><dd><%= ev.CreatedByName || '-' %></dd>
+      <dt>Advisor decision</dt><dd><%= ev.ApprovedByName ? ev.ApprovedByName + ' on ' + fmt.date(ev.ApprovalDecisionDate) : 'Waiting for the advisor' %></dd>
+      <% if (ev.ApprovalComment) { %><dt>Advisor comment</dt><dd><%= ev.ApprovalComment %></dd><% } %>
+      <dt>Venue</dt><dd><%= ev.VenueName || 'No confirmed venue yet' %></dd>
+      <dt>Registrations</dt><dd><%= ev.RegisteredCount %> of <%= ev.Capacity %> seats</dd>
+      <% if (ev.Status === 'Completed') { %><dt>Attended</dt><dd><%= ev.AttendedCount %> (<%= ev.AttendanceRatePct ?? '-' %>%)</dd><dt>Rating</dt><dd><%= ev.AverageRating ?? '-' %> / 5</dd><% } %>
+    </dl>
+  </div>
+  <div class="card">
+    <h2>Venue booking</h2>
+    <% if (bookings.length) { %>
+    <table><% bookings.forEach(function (bk) { %><tr><td><%= bk.VenueName %><br><small><%= fmt.dateTime(bk.StartTime) %> – <%= fmt.time(bk.EndTime) %></small></td>
+      <td><%- badge(bk.Status) %><% if (bk.AdminNote) { %><br><small><%= bk.AdminNote %></small><% } %></td></tr><% }) %></table>
+    <% } else { %><p class="empty">No venue requested yet.</p><% } %>
+    <% if (live && !hasLiveBooking) { %>
+      <form method="post" action="<%= b %>/book" class="stack" style="margin-top:.75rem">
+        <label>Venue <small>(only venues with at least <%= ev.Capacity %> seats; busy = already booked at this time)</small>
+          <select name="venueId" required><option value="">Choose a venue</option>
+            <% venues.forEach(function (v) { %><option value="<%= v.VenueID %>"><%= v.Name %> · <%= v.Capacity %> seats<%= v.Facilities ? ' · ' + v.Facilities : '' %><%= v.Busy ? ' · BUSY' : '' %></option><% }) %></select></label>
+        <div class="grid g2">
+          <label>From <input type="datetime-local" name="start" value="<%= fmt.toInput(ev.StartDateTime) %>" required></label>
+          <label>To <input type="datetime-local" name="end" value="<%= fmt.toInput(ev.EndDateTime) %>" required></label>
+        </div>
+        <div><button>Request venue</button></div>
+      </form>
+    <% } %>
+  </div>
+</div>
+
+<% if (started && ['Approved', 'Completed'].includes(ev.Status)) { %>
+<div class="card">
+  <h2>Attendance</h2>
+  <% const regs = registrants.filter(function (r) { return r.Status === 'Registered'; }); %>
+  <% if (!regs.length) { %><p class="empty">Nobody registered.</p><% } else { %>
+  <form method="post" action="<%= b %>/attendance">
+    <table><tr><th>Student</th><th>Student no.</th><th>Attendance</th></tr>
+      <% regs.forEach(function (r) { %><tr><td><%= r.Name %></td><td><%= r.StudentNumber %></td>
+        <td><div class="checks"><% ['Attended', 'Absent', 'Pending'].forEach(function (s) { %><label><input type="radio" name="att_<%= r.StudentID %>" value="<%= s %>" <%= r.AttendanceStatus === s ? 'checked' : '' %>> <%= s %></label><% }) %></div></td></tr><% }) %>
+    </table>
+    <div style="margin-top:.75rem"><button>Save attendance</button></div>
+  </form>
+  <% } %>
+</div>
+<% } else { %>
+<div class="card">
+  <h2>Registered students (<%= registrants.filter(function (r) { return r.Status === 'Registered'; }).length %>)</h2>
+  <% if (!registrants.length) { %><p class="empty">No registrations yet.</p><% } else { %>
+  <table><tr><th>Student</th><th>Registered</th><th>Status</th></tr><% registrants.forEach(function (r) { %><tr><td><%= r.Name %></td><td><%= fmt.dateTime(r.RegisteredAt) %></td><td><%- badge(r.Status) %></td></tr><% }) %></table>
+  <% } %>
+</div>
+<% } %>
+
+<div class="grid g2">
+  <div class="card">
+    <h2>Expenses</h2>
+    <p class="muted">Charged to the <%= fiscalYear %>/<%= fiscalYear + 1 %> budget<%= budget ? ' (' + fmt.money(budget.AllocatedAmount) + ' allocated)' : ' - not allocated yet' %>.</p>
+    <% if (expenses.length) { %><table><% expenses.forEach(function (x) { %><tr><td><%= x.Category %><br><small><%= x.Description %></small></td><td class="num"><%= fmt.money(x.Amount) %></td><td><%- badge(x.Status) %><% if (x.Justification) { %><br><small><%= x.Justification %></small><% } %></td></tr><% }) %></table><% } %>
+    <% if (['Proposed', 'Approved', 'Completed'].includes(ev.Status)) { %>
+    <form method="post" action="<%= b %>/expense" class="stack" style="margin-top:.75rem">
+      <div class="grid g2">
+        <label>Amount (EGP) <input name="amount" inputmode="decimal" required placeholder="1500"></label>
+        <label>Category <select name="category" required><% C.expenseCategories.forEach(function (c) { %><option><%= c %></option><% }) %></select></label>
+      </div>
+      <label>What is it for? <input name="description" required minlength="5" maxlength="500"></label>
+      <div><button class="sec">Submit expense request</button></div>
+    </form>
+    <% } %>
+  </div>
+  <div class="card">
+    <h2>Notify registered students</h2>
+    <form method="post" action="<%= b %>/notify" class="stack">
+      <label>Title <input name="title" required maxlength="150" value="Update: <%= ev.Title %>"></label>
+      <label>Message <textarea name="body" required maxlength="4000"></textarea></label>
+      <div><button class="sec">Send to registrants</button></div>
+    </form>
+  </div>
+</div>
+
+<% if (live) { %>
+<div class="grid g2">
+  <% if (ev.Status === 'Approved' && !started) { %>
+  <div class="card">
+    <h2>Reschedule</h2>
+    <p class="muted">The event goes back to the advisor for approval, the venue booking is released and registered students are notified.</p>
+    <form method="post" action="<%= b %>/reschedule" class="stack">
+      <div class="grid g2"><label>New start <input type="datetime-local" name="start" required></label><label>New end <input type="datetime-local" name="end" required></label></div>
+      <label>Reason <small>(optional)</small><input name="reason" maxlength="300"></label>
+      <div><button class="sec">Reschedule</button></div>
+    </form>
+  </div>
+  <% } %>
+  <div class="card">
+    <h2>Cancel event</h2>
+    <form method="post" action="<%= b %>/cancel" class="stack" data-confirm="Cancel this event? Registered students will be notified.">
+      <label>Reason <small>(sent to registered students)</small><input name="reason" maxlength="300"></label>
+      <div><button class="danger">Cancel event</button></div>
+    </form>
+  </div>
+</div>
+<% } %>
+<%- include('../partials/bottom') %>

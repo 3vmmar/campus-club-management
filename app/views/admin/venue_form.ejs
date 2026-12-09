@@ -1,0 +1,21 @@
+<%- include('../partials/top') %>
+<% const v = function (k, d) { return form[k] !== undefined ? form[k] : d; }; const has = venue && venue.Facilities ? venue.Facilities.split(', ') : []; const others = has.filter(function (f) { return !C.facilities.includes(f); }); %>
+<h1><%= title %></h1>
+<div class="card" style="max-width:720px">
+  <form method="post" action="<%= venue ? '/admin/venues/' + venue.VenueID + '/edit' : '/admin/venues/new' %>" class="stack">
+    <label>Name <input name="name" value="<%= v('name', venue ? venue.Name : '') %>" required minlength="3" maxlength="80"></label>
+    <div class="grid g2">
+      <label>Type <select name="venueType" required><% C.venueTypes.forEach(function (t) { %><option <%= v('venueType', venue ? venue.VenueType : '') === t ? 'selected' : '' %>><%= t %></option><% }) %></select></label>
+      <label>Capacity <input type="number" name="capacity" min="1" max="10000" value="<%= v('capacity', venue ? venue.Capacity : '') %>" required></label>
+    </div>
+    <div class="grid g2">
+      <label>Building <input name="building" value="<%= v('building', venue ? venue.Building : '') %>" required maxlength="50"></label>
+      <label>Room number <small>(optional)</small><input name="roomNumber" value="<%= v('roomNumber', venue ? venue.RoomNumber || '' : '') %>" maxlength="15"></label>
+    </div>
+    <div><strong style="font-size:.88rem">Facilities</strong>
+      <div class="checks" style="margin-top:.35rem"><% C.facilities.forEach(function (f) { %><label><input type="checkbox" name="facilities" value="<%= f %>" <%= has.includes(f) ? 'checked' : '' %>> <%= f %></label><% }) %></div></div>
+    <label>Other facilities <small>(comma separated)</small><input name="otherFacilities" value="<%= others.join(', ') %>"></label>
+    <div class="row"><button>Save venue</button><a href="/admin/venues">Cancel</a></div>
+  </form>
+</div>
+<%- include('../partials/bottom') %>

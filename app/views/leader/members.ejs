@@ -1,0 +1,27 @@
+<%- include('../partials/top') %>
+<% const b = '/leader/' + club.ClubID; %>
+<h1>Members</h1>
+<p class="sub"><%= active.length %> active members · <%= pending.length %> applications waiting.</p>
+<div class="card">
+  <h2>Applications</h2>
+  <% if (!pending.length) { %><p class="empty">No applications to review.</p><% } else { %>
+  <table><tr><th>Student</th><th>Major</th><th>Applied</th><th></th></tr>
+    <% pending.forEach(function (m) { %><tr>
+      <td><%= m.Name %><br><small><%= m.Email %></small></td><td><%= m.Major %>, year <%= m.AcademicYear %></td><td><%= fmt.date(m.ApplicationDate) %></td>
+      <td class="num"><form class="inl" method="post" action="<%= b %>/members/<%= m.StudentID %>/decide"><input type="hidden" name="decision" value="accept"><button class="small ok">Accept</button></form>
+        <form class="inl" method="post" action="<%= b %>/members/<%= m.StudentID %>/decide"><input type="hidden" name="decision" value="reject"><button class="small danger">Reject</button></form></td>
+    </tr><% }) %></table>
+  <% } %>
+</div>
+<div class="card">
+  <h2>Active members</h2>
+  <table><tr><th>Student</th><th>Major</th><th>Joined</th><th>Board role</th><th></th></tr>
+    <% active.forEach(function (m) { %><tr>
+      <td><%= m.Name %><br><small><%= m.Email %></small></td><td><%= m.Major %></td><td><%= fmt.date(m.JoinDate) %></td>
+      <td><form class="inline" method="post" action="<%= b %>/members/<%= m.StudentID %>/role">
+        <select name="role" style="width:auto"><% C.boardRoles.forEach(function (r) { %><option value="<%= r %>" <%= m.Role === r ? 'selected' : '' %>><%= fmt.role(r) %></option><% }) %></select>
+        <button class="small sec">Set</button></form></td>
+      <td class="num"><% if (m.StudentID !== me.id) { %><form method="post" action="<%= b %>/members/<%= m.StudentID %>/remove" data-confirm="Remove <%= m.Name %> from the club?"><button class="small danger">Remove</button></form><% } %></td>
+    </tr><% }) %></table>
+</div>
+<%- include('../partials/bottom') %>

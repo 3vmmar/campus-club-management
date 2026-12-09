@@ -1,0 +1,29 @@
+<%- include('../partials/top') %>
+<div class="head"><div><h1>My account</h1><p class="sub"><%= me.type === 'Advisor' ? 'Faculty advisor' : me.type %> account · username <strong><%= user.Username %></strong></p></div>
+  <a class="btn sec" href="/account/password">Change password</a></div>
+<div class="grid g2">
+  <div class="card">
+    <h2>Contact details</h2>
+    <form method="post" action="/account" class="stack">
+      <div class="grid g2">
+        <label>First name <input name="firstName" value="<%= user.FirstName %>" required maxlength="50"></label>
+        <label>Last name <input name="lastName" value="<%= user.LastName %>" required maxlength="50"></label>
+      </div>
+      <label>E-mail <input name="email" type="email" value="<%= user.Email %>" required maxlength="100"></label>
+      <label>Phone <input name="phone" value="<%= user.Phone || '' %>" maxlength="20"></label>
+      <div><button>Save</button></div>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Account information</h2>
+    <dl class="facts">
+      <% if (details) { Object.entries(details).forEach(function ([k, v]) { %>
+        <dt><%= k.replace(/([a-z])([A-Z])/g, '$1 $2') %></dt><dd><%= /Date$/.test(k) ? fmt.date(v) : (v ?? '-') %></dd>
+      <% }) } %>
+      <dt>Status</dt><dd><%- badge(user.AccountStatus) %></dd>
+      <dt>Member since</dt><dd><%= fmt.date(user.CreatedAt) %></dd>
+      <dt>Last login</dt><dd><%= fmt.dateTime(user.LastLoginAt) %></dd>
+    </dl>
+  </div>
+</div>
+<%- include('../partials/bottom') %>

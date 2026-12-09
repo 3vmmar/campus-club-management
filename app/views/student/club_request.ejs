@@ -1,0 +1,23 @@
+<%- include('../partials/top') %>
+<h1>Request a new club</h1>
+<p class="sub">The student affairs office reviews every request. When it is approved you become the club's President.</p>
+<div class="grid g2">
+  <div class="card">
+    <form method="post" action="/clubs/request" class="stack">
+      <label>Club name <input name="name" value="<%= form.name || '' %>" required minlength="3" maxlength="100"></label>
+      <label>Category <select name="category" required><option value="">Choose</option><% C.clubCategories.forEach(function (c) { %><option <%= form.category === c ? 'selected' : '' %>><%= c %></option><% }) %></select></label>
+      <label>Description <small>(goals and planned activities, 20+ characters)</small><textarea name="description" required minlength="20" maxlength="1000"><%= form.description || '' %></textarea></label>
+      <label>Planned meeting schedule <small>(optional)</small><input name="meetingSchedule" value="<%= form.meetingSchedule || '' %>" maxlength="100" placeholder="e.g. Tuesdays 17:00"></label>
+      <label>Contact e-mail <small>(optional)</small><input name="contactEmail" type="email" value="<%= form.contactEmail || '' %>" maxlength="100"></label>
+      <div><button>Send request</button></div>
+    </form>
+  </div>
+  <div class="card">
+    <h2>My requests</h2>
+    <% if (!requests.length) { %><p class="empty">You have not requested a club yet.</p><% } %>
+    <table><% requests.forEach(function (r) { %>
+      <tr><td><%= r.Name %><br><small><%= r.Category %> · requested <%= fmt.date(r.RequestDate) %></small></td><td><%- badge(r.Status) %></td></tr>
+    <% }) %></table>
+  </div>
+</div>
+<%- include('../partials/bottom') %>

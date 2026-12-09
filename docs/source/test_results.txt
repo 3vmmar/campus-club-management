@@ -1,0 +1,118 @@
+== Bootstrap admin: forced password change
+  ok   bootstrap admin is sent to change password
+  ok   other pages blocked until password changed
+  ok   password changed
+  ok   login admin
+== Wrong password and unauthorised access
+  ok   wrong password rejected
+  ok   anonymous redirected to login
+== Student sign-up
+  ok   weak password rejected
+  ok   sign-up works
+  ok   duplicate username rejected
+  ok   login test.student
+== Admin pages
+  ok   login mona.hassan
+  ok   GET /admin
+  ok   GET /admin/clubs
+  ok   GET /admin/clubs?status=Pending
+  ok   GET /admin/clubs/1
+  ok   GET /admin/clubs/14
+  ok   GET /admin/budgets
+  ok   GET /admin/venues
+  ok   GET /admin/venues/new
+  ok   GET /admin/venues/1/edit
+  ok   GET /admin/bookings
+  ok   GET /admin/users
+  ok   GET /admin/users?type=Advisor
+  ok   GET /admin/users/new?type=Admin
+  ok   GET /admin/users/new?type=Advisor
+  ok   GET /admin/announcements
+  ok   GET /admin/reports
+  ok   GET /announcements
+  ok   GET /account
+  ok   GET /account/password
+  ok   GET /events/1
+  ok   admin cannot open student pages
+== Admin workflows
+  ok   create advisor
+  ok   admin creates admin
+  ok   new advisor must change password first
+  ok   approve club request
+  ok   cannot decide twice
+  ok   assign advisor
+  ok   allocate budget
+  ok   budget cannot drop below approved spending (trigger)
+  ok   invalid amount rejected
+  ok   add venue with facilities
+  ok   publish announcement
+  ok   deactivate account
+  ok   deactivated user cannot log in
+  ok   reactivate account
+== Club leader
+  ok   login lina.sherif
+  ok   leader menu shown
+  ok   GET /leader/1
+  ok   GET /leader/1/members
+  ok   GET /leader/1/events
+  ok   GET /leader/1/events/new
+  ok   GET /leader/1/expenses
+  ok   GET /leader/1/announcements
+  ok   GET /leader/1/reports
+  ok   GET /leader/1/profile
+  ok   leader cannot manage another club
+  ok   propose event
+  ok   invalid event rejected
+  ok   request venue
+  ok   submit expense
+  ok   club announcement
+  ok   update club profile
+  ok   accept application
+  ok   second President blocked (unique index)
+  ok   assign board role
+  ok   President cannot step down without a successor
+== Faculty advisor
+  ok   login dr.ahmed.samir
+  ok   GET /advisor
+  ok   GET /advisor/events
+  ok   GET /advisor/expenses
+  ok   GET /advisor/reports
+  ok   GET /advisor/clubs/1
+  ok   GET /announcements
+  ok   advisor blocked from a club they do not supervise
+  ok   reject needs a comment
+  ok   approve event
+  ok   approve expense
+  ok   write advisor note
+  ok   note for another club blocked (trigger)
+== Admin confirms the booking
+  ok   reject without reason blocked
+  ok   confirm booking
+== Student
+  ok   login mariam.fawzy
+  ok   GET /student
+  ok   GET /clubs
+  ok   GET /clubs?q=chess&sort=activity
+  ok   GET /clubs/1
+  ok   GET /clubs/request
+  ok   GET /events
+  ok   GET /events?category=Workshop
+  ok   GET /me/activity
+  ok   GET /announcements
+  ok   GET /account
+  ok   student without board role cannot open leader pages
+  ok   register for event
+  ok   double registration blocked
+  ok   cancel registration
+  ok   register again
+  ok   give feedback on attended event
+  ok   feedback from non-attendee blocked (trigger)
+  ok   request a new club
+  ok   apply to club
+  ok   withdraw application
+  ok   mark all announcements read
+== Leader cancels the event (notifies registrants)
+  ok   cancel event
+  ok   registrant received the cancellation notice
+
+106/106 checks passed

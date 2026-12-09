@@ -1,0 +1,24 @@
+<%- include('../partials/top') %>
+<div class="head"><div><h1>Budgets</h1><p class="sub">Allocate and adjust yearly club budgets. An allocation can never be lowered below what is already approved.</p></div>
+  <form method="get" action="/admin/budgets" class="inline"><label>Fiscal year <select name="fy" onchange="this.form.submit()"><% years.forEach(function (y) { %><option value="<%= y %>" <%= y === fy ? 'selected' : '' %>><%= y %>/<%= y + 1 %></option><% }) %></select></label></form></div>
+<div class="card">
+  <table><tr><th>Club</th><th class="num">Allocated</th><th class="num">Spent</th><th class="num">Pending</th><th>Utilization</th><th>Allocate / adjust (EGP)</th></tr>
+    <% rows.forEach(function (r) { %><tr>
+      <td><a href="/admin/clubs/<%= r.ClubID %>"><%= r.ClubName %></a> <%- r.Status !== 'Active' ? badge(r.Status) : '' %><br><small><%= r.AllocatedBy ? 'by ' + r.AllocatedBy : 'no budget yet' %><%= r.LastAdjustedAt ? ' · adjusted ' + fmt.date(r.LastAdjustedAt) : '' %></small></td>
+      <td class="num"><%= r.AllocatedAmount !== null ? fmt.money(r.AllocatedAmount) : '-' %></td><td class="num"><%= r.SpentAmount !== null ? fmt.money(r.SpentAmount) : '-' %></td>
+      <td class="num"><%= r.PendingAmount !== null ? fmt.money(r.PendingAmount) : '-' %></td>
+      <td><%- r.AllocatedAmount !== null ? bar(r.UtilizationPct, 100, r.UtilizationPct + '%') : '' %></td>
+      <td><form class="inline" method="post" action="/admin/budgets"><input type="hidden" name="clubId" value="<%= r.ClubID %>"><input type="hidden" name="fy" value="<%= fy %>">
+        <input name="amount" inputmode="decimal" required value="<%= r.AllocatedAmount !== null ? Number(r.AllocatedAmount) : '' %>" style="width:110px">
+        <input name="notes" maxlength="500" placeholder="Note" value="<%= r.Notes || '' %>" style="width:160px">
+        <button class="small"><%= r.AllocatedAmount !== null ? 'Adjust' : 'Allocate' %></button></form></td>
+    </tr><% }) %></table>
+</div>
+<div class="card">
+  <h2>Spending by category (<%= fy %>/<%= fy + 1 %>)</h2>
+  <% const maxA = Math.max(1, ...byCat.map(function (c) { return Number(c.ApprovedAmount); })); %>
+  <% if (!byCat.length) { %><p class="empty">No expense requests in this year.</p><% } %>
+  <table><tr><th>Category</th><th class="num">Requests</th><th class="num">Approved</th><th class="num">Rejected</th><th>Approved amount</th></tr>
+    <% byCat.forEach(function (c) { %><tr><td><%= c.Category %></td><td class="num"><%= c.Requests %></td><td class="num"><%= c.Approved %></td><td class="num"><%= c.Rejected %></td><td><%- bar(c.ApprovedAmount, maxA, fmt.money(c.ApprovedAmount)) %></td></tr><% }) %></table>
+</div>
+<%- include('../partials/bottom') %>

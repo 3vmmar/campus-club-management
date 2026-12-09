@@ -1,0 +1,18 @@
+<%- include('../partials/top') %>
+<h1>Supervised clubs</h1>
+<p class="sub">You supervise <%= clubs.length %> clubs. <%= events.length %> event proposals and <%= expenses.length %> expense requests are waiting for you.</p>
+<div class="grid g4" style="margin-bottom:1.25rem">
+  <div class="kpi"><b><%= clubs.length %></b><span>Clubs supervised</span></div>
+  <div class="kpi"><b><a href="/advisor/events"><%= events.length %></a></b><span>Event proposals to decide</span></div>
+  <div class="kpi"><b><a href="/advisor/expenses"><%= expenses.length %></a></b><span>Expense requests to decide</span></div>
+  <div class="kpi"><b><%= clubs.reduce(function (s, c) { return s + c.MemberCount; }, 0) %></b><span>Students in your clubs</span></div>
+</div>
+<div class="card">
+  <table><tr><th>Club</th><th>Status</th><th class="num">Members</th><th class="num">Events</th><th>Last event</th><th class="num">Avg rating</th><th>Waiting for you</th></tr>
+    <% clubs.forEach(function (c) { %><tr>
+      <td><a href="/advisor/clubs/<%= c.ClubID %>"><strong><%= c.Name %></strong></a><br><small><%= c.Category %></small></td><td><%- badge(c.Status) %></td>
+      <td class="num"><%= c.MemberCount %></td><td class="num"><%= c.EventCount %></td><td><%= fmt.date(c.LastEventDate) %></td><td class="num"><%= c.AvgRating ?? '-' %></td>
+      <td><%= c.PendingEvents ? c.PendingEvents + ' events' : '' %> <%= c.PendingExpenses ? c.PendingExpenses + ' expenses' : '' %><%= !c.PendingEvents && !c.PendingExpenses ? '-' : '' %></td>
+    </tr><% }) %></table>
+</div>
+<%- include('../partials/bottom') %>

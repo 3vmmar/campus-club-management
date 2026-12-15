@@ -1,0 +1,72 @@
+@{
+    var club = (Row)V("club")!; long fy = V("fy");
+    var advisors = Rows("advisors"); var board = Rows("board"); var budgets = Rows("budgets"); var notes = Rows("notes"); var events = Rows("events");
+    var status = club.Str("Status"); var id = club["ClubID"];
+}
+<div class="head"><div><h1>@club["Name"]</h1><div class="row"><span class="badge">@club["Category"]</span>@Badge(club["Status"])</div></div>
+  <div class="row">
+    @if (status == "Pending")
+    {
+      <form method="post" action="/admin/clubs/@id/decide"><input type="hidden" name="decision" value="approve"><button class="ok">Approve club</button></form>
+      <form method="post" action="/admin/clubs/@id/decide" data-confirm="Reject this club request?"><input type="hidden" name="decision" value="reject"><button class="danger">Reject</button></form>
+    }
+    else if (status == "Active")
+    {
+      <form method="post" action="/admin/clubs/@id/status" data-confirm="Suspend this club? Its leaders will not be able to create events."><input type="hidden" name="status" value="Suspended"><button class="danger">Suspend</button></form>
+      <form method="post" action="/admin/clubs/@id/status" data-confirm="Close this club permanently?"><input type="hidden" name="status" value="Closed"><button class="danger">Close</button></form>
+    }
+    else if (status == "Suspended")
+    {
+      <form method="post" action="/admin/clubs/@id/status"><input type="hidden" name="status" value="Active"><button class="ok">Reactivate</button></form>
+      <form method="post" action="/admin/clubs/@id/status" data-confirm="Close this club permanently?"><input type="hidden" name="status" value="Closed"><button class="danger">Close</button></form>
+    }
+  </div></div>
+<div class="grid g2">
+  <div class="card">
+    <h2>Details</h2>
+    <p>@club["Description"]</p>
+    <dl class="facts">
+      <dt>Founded by</dt><dd>@club["FounderName"] (request @Fmt.Date(club["RequestDate"]))</dd>
+      <dt>Decision</dt><dd>@(T(club["ApprovalDecisionDate"]) ? Fmt.Date(club["ApprovalDecisionDate"]) : "Pending")</dd>
+      <dt>Meetings</dt><dd>@(T(club["MeetingSchedule"]) ? club["MeetingSchedule"] : "-")</dd><dt>Contact</dt><dd>@(T(club["ContactEmail"]) ? club["ContactEmail"] : "-")</dd>
+      <dt>Members</dt><dd>@club["MemberCount"]</dd><dt>Events</dt><dd>@club["EventCount"]</dd><dt>Avg rating</dt><dd>@(club["AvgRating"] ?? "-")</dd>
+    </dl>
+    <h3 style="margin-top:1rem">Board</h3>
+    <table>@foreach (var b in board) {<tr><td>@b["Name"]</td><td>@Badge(b["Role"])</td></tr>}</table>
+  </div>
+  <div>
+    @if (status is "Active" or "Suspended")
+    {
+    <div class="card">
+      <h2>Faculty advisor</h2>
+      <p>@(T(club["AdvisorName"]) ? club["AdvisorTitle"] + " " + club["AdvisorName"] + " since " + Fmt.Date(club["AdvisorAssignedDate"]) : "No advisor assigned.")</p>
+      <form class="inline" method="post" action="/admin/clubs/@id/advisor">
+        <label>Assign / reassign <select name="advisorId" required><option value="">Choose</option>@foreach (var a in advisors) {<option value="@a["UserID"]" @Sel(club["AdvisorID"] != null && a.Long("UserID") == club.Long("AdvisorID"))>@a["Name"] · @a["Department"] (@a["ClubCount"] clubs)</option>}</select></label>
+        <button>Save</button></form>
+    </div>
+    <div class="card">
+      <h2>Budget</h2>
+      @foreach (var bu in budgets) {<p style="margin:.2rem 0"><small>@bu["FiscalYear"]/@(bu.Long("FiscalYear") + 1)</small></p>@Bar(bu["SpentAmount"], bu["AllocatedAmount"], Fmt.Money(bu["SpentAmount"]) + " of " + Fmt.Money(bu["AllocatedAmount"]))}
+      <form class="inline" method="post" action="/admin/budgets" style="margin-top:.75rem">
+        <input type="hidden" name="clubId" value="@id">
+        <label>Fiscal year <input type="number" name="fy" value="@fy" min="2000" max="2100" required></label>
+        <label>Amount (EGP) <input name="amount" inputmode="decimal" required></label>
+        <label>Notes <input name="notes" maxlength="500"></label>
+        <button>Allocate / adjust</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2>Advisor notes</h2>
+      @if (notes.Count == 0) { <p class="empty">No notes.</p> }
+      @foreach (var n in notes) {<div class="note @(n.Str("NoteType") == "Warning" ? "warning" : "")">@Badge(n["NoteType"]) <small>@n["AdvisorName"] · @Fmt.Date(n["CreatedAt"])</small><div>@n["Content"]</div></div>}
+    </div>
+    }
+  </div>
+</div>
+@if (events.Count > 0)
+{
+<div class="card"><h2>Events</h2>
+  <table><tr><th>Event</th><th>Date</th><th>Status</th><th class="num">Registered</th><th class="num">Rating</th></tr>
+    @foreach (var e in events) {<tr><td><a href="/events/@e["EventID"]">@e["Title"]</a></td><td>@Fmt.Date(e["StartDateTime"])</td><td>@Badge(e["Status"])</td><td class="num">@e["RegisteredCount"]/@e["Capacity"]</td><td class="num">@(e["AverageRating"] ?? "-")</td></tr>}</table>
+</div>
+}

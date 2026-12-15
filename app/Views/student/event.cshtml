@@ -1,0 +1,65 @@
+@{
+    var ev = (Row)V("ev")!;
+    var reg = V("reg") as Row; var fb = V("fb") as Row;
+    var feedbackList = Rows("feedbackList");
+    bool started = V("started");
+    var left = ev.Long("Capacity") - ev.Long("RegisteredCount");
+    var student = Me!.Type == "Student";
+}
+<div class="head">
+  <div><h1>@ev["Title"]</h1>
+    <div class="row"><a href="@(student ? "/clubs/" + ev["ClubID"] : "#")">@ev["ClubName"]</a><span class="badge">@ev["Category"]</span>@Badge(ev["Status"])</div></div>
+  @if (student)
+  {
+  <div class="row">
+    @if (reg != null && reg.Str("Status") == "Registered")
+    {
+      @Badge("Registered")
+      if (!started) {<form method="post" action="/events/@ev["EventID"]/cancel" data-confirm="Cancel your registration?"><button class="danger small">Cancel registration</button></form>}
+    }
+    else if (ev.Str("Status") == "Approved" && !started && left > 0)
+    {
+      <form method="post" action="/events/@ev["EventID"]/register"><button>Register</button></form>
+    }
+    else if (ev.Str("Status") == "Approved" && !started) {<span class="badge b-cancelled">Full</span>}
+  </div>
+  }
+</div>
+<div class="grid g2">
+  <div class="card">
+    <h2>Details</h2>
+    <p style="white-space:pre-line">@(ev["Description"] ?? "")</p>
+    <dl class="facts">
+      <dt>Starts</dt><dd>@Fmt.DateTime(ev["StartDateTime"])</dd>
+      <dt>Ends</dt><dd>@Fmt.DateTime(ev["EndDateTime"])</dd>
+      <dt>Venue</dt><dd>@(T(ev["VenueName"]) ? ev["VenueName"] + " (" + ev["Building"] + (T(ev["RoomNumber"]) ? ", " + ev["RoomNumber"] : "") + ")" : "To be confirmed")</dd>
+      <dt>Seats</dt><dd>@ev["RegisteredCount"] registered of @ev["Capacity"]</dd>
+      @if (ev.Str("Status") == "Completed") {<dt>Attendance</dt><dd>@ev["AttendedCount"] attended (@(ev["AttendanceRatePct"] ?? "-")%)</dd>}
+      <dt>Rating</dt><dd>@(T(ev["AverageRating"]) ? ev["AverageRating"] + " / 5 from " + ev["FeedbackCount"] + " students" : "No ratings yet")</dd>
+    </dl>
+    @if (reg != null) {<p style="margin-bottom:0"><small>Your registration: @Badge(reg["Status"]) · attendance @Badge(reg["AttendanceStatus"])</small></p>}
+  </div>
+  <div>
+    @if (student && reg != null && reg.Str("AttendanceStatus") == "Attended")
+    {
+    <div class="card" id="feedback">
+      <h2>@(fb != null ? "Your feedback" : "Rate this event")</h2>
+      <form method="post" action="/events/@ev["EventID"]/feedback" class="stack">
+        <label>Rating
+          <select name="rating" required>@for (var r = 5; r >= 1; r--) {<option value="@r" @Sel(fb != null && fb.Long("Rating") == r)>@Stars(r) (@r)</option>}</select></label>
+        <label>Comment <small>(optional)</small><textarea name="comment" maxlength="1000">@(fb != null ? (fb["Comment"] ?? "") : "")</textarea></label>
+        <div><button>@(fb != null ? "Update feedback" : "Send feedback")</button></div>
+      </form>
+    </div>
+    }
+    <div class="card">
+      <h2>What students said</h2>
+      @if (feedbackList.Count == 0) { <p class="empty">No feedback yet.</p> }
+      @foreach (var f in feedbackList.Take(8))
+      {
+        <div class="ann"><span class="stars">@Stars(f.Long("Rating"))</span> <small>@f["StudentName"] · @Fmt.Date(f["SubmittedAt"])</small>
+          @if (T(f["Comment"])) {<p style="margin:.25rem 0 0">@f["Comment"]</p>}</div>
+      }
+    </div>
+  </div>
+</div>

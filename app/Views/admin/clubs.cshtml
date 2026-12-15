@@ -1,0 +1,30 @@
+@{ var clubs = Rows("clubs"); var advisors = Rows("advisors"); string status = V("status") ?? ""; }
+<h1>Clubs</h1>
+<p class="sub">Approve founding requests, assign advisors and manage club status.</p>
+<div class="tabs">
+  @foreach (var s in new[] { "", "Pending", "Active", "Suspended", "Closed", "Rejected" }) {<a class="@(status == s ? "active" : "")" href="@("/admin/clubs" + (s.Length > 0 ? "?status=" + s : ""))">@(s.Length > 0 ? s : "All")</a>}
+</div>
+<div class="card">
+  @if (clubs.Count == 0)
+  {
+    <p class="empty">No clubs in this list.</p>
+  }
+  else
+  {
+  <table><tr><th>Club</th><th>Status</th><th class="num">Members</th><th class="num">Events</th><th>Faculty advisor</th></tr>
+    @foreach (var c in clubs)
+    {<tr>
+      <td><a href="/admin/clubs/@c["ClubID"]"><strong>@c["Name"]</strong></a><br><small>@c["Category"] · founded by @c["FounderName"]</small></td>
+      <td>@Badge(c["Status"])</td><td class="num">@c["MemberCount"]</td><td class="num">@c["EventCount"]</td>
+      <td>@if (c.Str("Status") is "Active" or "Suspended")
+      {
+        var adv = c.Str("AdvisorName");
+        <form class="inline" method="post" action="/admin/clubs/@c["ClubID"]/advisor"><input type="hidden" name="back" value="list">
+          <select name="advisorId" style="width:auto">@if (string.IsNullOrEmpty(adv)) {<option value="">Choose advisor</option>}
+            @foreach (var a in advisors) {<option value="@a["UserID"]" @Sel(!string.IsNullOrEmpty(adv) && a.Str("Name")!.EndsWith(adv))>@a["Name"] (@a["ClubCount"] clubs)</option>}</select>
+          <button class="small sec">Assign</button></form>
+      }
+      else {@(T(c["AdvisorName"]) ? c["AdvisorName"] : "-")}</td>
+    </tr>}</table>
+  }
+</div>

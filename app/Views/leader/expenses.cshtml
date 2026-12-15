@@ -1,0 +1,32 @@
+@{ var club = (Row)V("club")!; var budgets = Rows("budgets"); var expenses = Rows("expenses"); }
+<h1>Budget &amp; expenses</h1>
+<p class="sub">Submit expense requests from the event page. Your faculty advisor approves them within the allocated budget.</p>
+<div class="grid g2">
+@foreach (var bu in budgets)
+{
+  <div class="card">
+    <h2>Fiscal year @bu["FiscalYear"]/@(bu.Long("FiscalYear") + 1)</h2>
+    @Bar(bu["SpentAmount"], bu["AllocatedAmount"], bu["UtilizationPct"] + "% used")
+    <dl class="facts" style="margin-top:.75rem"><dt>Allocated</dt><dd>@Fmt.Money(bu["AllocatedAmount"])</dd><dt>Approved spending</dt><dd>@Fmt.Money(bu["SpentAmount"])</dd>
+      <dt>Pending requests</dt><dd>@Fmt.Money(bu["PendingAmount"])</dd><dt>Remaining</dt><dd><strong>@Fmt.Money(bu["RemainingAmount"])</strong></dd></dl>
+  </div>
+}
+@if (budgets.Count == 0) { <div class="card empty">No budget has been allocated to the club yet.</div> }
+</div>
+<div class="card">
+  <h2>Expense requests</h2>
+  @if (expenses.Count == 0)
+  {
+    <p class="empty">No expense requests yet.</p>
+  }
+  else
+  {
+  <table><tr><th>Event</th><th>Category</th><th class="num">Amount</th><th>Submitted</th><th>Status</th><th>Advisor decision</th></tr>
+    @foreach (var x in expenses)
+    {<tr>
+      <td><a href="/leader/@club["ClubID"]/events/@x["EventID"]">@x["EventTitle"]</a><br><small>@x["Description"]</small></td>
+      <td>@x["Category"]</td><td class="num">@Fmt.Money(x["Amount"])</td><td>@Fmt.Date(x["SubmittedAt"])<br><small>@x["SubmittedByName"]</small></td>
+      <td>@Badge(x["Status"])</td><td><small>@(T(x["ReviewedByName"]) ? x["ReviewedByName"] + ": " + (x["Justification"] ?? "") : "-")</small></td>
+    </tr>}</table>
+  }
+</div>

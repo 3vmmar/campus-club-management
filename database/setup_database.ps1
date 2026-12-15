@@ -82,7 +82,7 @@ SELECT 'Registration', COUNT(*) FROM CampusClubDB.Registration UNION ALL
 SELECT 'Feedback', COUNT(*) FROM CampusClubDB.Feedback UNION ALL
 SELECT 'ExpenseRequest', COUNT(*) FROM CampusClubDB.ExpenseRequest;
 "@
-    Write-Host "Done. Start the app with:  cd app; npm install; npm start"
+    Write-Host "Done. Start the app with:  cd app; dotnet run"
 }
 finally {
     if (Test-Path $cnf) { Remove-Item $cnf -Force }

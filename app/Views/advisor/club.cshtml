@@ -1,0 +1,44 @@
+@{
+    var club = (Row)V("club")!; var stats = (Row)V("stats")!;
+    var members = Rows("members"); var notes = Rows("notes"); var budgets = Rows("budgets"); var events = Rows("events");
+}
+<div class="head"><div><h1>@club["Name"]</h1><div class="row"><span class="badge">@club["Category"]</span>@Badge(club["Status"])<small>advisor since @Fmt.Date(club["AdvisorAssignedDate"])</small></div></div></div>
+<div class="grid g4" style="margin-bottom:1.25rem">
+  <div class="kpi"><b>@stats["MemberCount"]</b><span>Active members</span></div>
+  <div class="kpi"><b>@stats["EventCount"]</b><span>Approved / completed events</span></div>
+  <div class="kpi"><b>@(stats["AttendanceRatePct"] ?? "-")%</b><span>Attendance rate</span></div>
+  <div class="kpi"><b>@(stats["AvgRating"] ?? "-")</b><span>Average rating / 5</span></div>
+</div>
+<div class="grid g2">
+  <div class="card">
+    <h2>Members</h2>
+    <table><tr><th>Student</th><th>Role</th><th>Major</th><th class="num">Points</th></tr>
+      @foreach (var m in members) {<tr><td>@m["Name"]</td><td>@Badge(m["Role"])</td><td><small>@m["Major"]</small></td><td class="num">@m["ActivityPoints"]</td></tr>}</table>
+  </div>
+  <div>
+    <div class="card">
+      <h2>Write to the club leaders</h2>
+      <form method="post" action="/advisor/clubs/@club["ClubID"]/notes" class="stack">
+        <label>Type <select name="noteType">@foreach (var t in C.NoteTypes) {<option>@t</option>}</select></label>
+        <label>Text <textarea name="content" required minlength="5" maxlength="1000"></textarea></label>
+        <div><button>Save note</button></div>
+      </form>
+    </div>
+    <div class="card">
+      <h2>Notes history</h2>
+      @if (notes.Count == 0) { <p class="empty">No notes yet.</p> }
+      @foreach (var n in notes) {<div class="note @(n.Str("NoteType") == "Warning" ? "warning" : "")">@Badge(n["NoteType"]) <small>@Fmt.Date(n["CreatedAt"])</small><div>@n["Content"]</div></div>}
+    </div>
+    <div class="card">
+      <h2>Budget</h2>
+      @foreach (var bu in budgets) {<p style="margin:.2rem 0"><small>@bu["FiscalYear"]/@(bu.Long("FiscalYear") + 1)</small></p>@Bar(bu["SpentAmount"], bu["AllocatedAmount"], Fmt.Money(bu["SpentAmount"]) + " of " + Fmt.Money(bu["AllocatedAmount"]))}
+      @if (budgets.Count == 0) { <p class="empty">No budget allocated.</p> }
+    </div>
+  </div>
+</div>
+<div class="card">
+  <h2>Events</h2>
+  <table><tr><th>Event</th><th>Date</th><th>Status</th><th class="num">Registered</th><th class="num">Attended</th><th class="num">Rating</th></tr>
+    @foreach (var e in events) {<tr><td><a href="/events/@e["EventID"]">@e["Title"]</a></td><td>@Fmt.Date(e["StartDateTime"])</td><td>@Badge(e["Status"])</td>
+      <td class="num">@e["RegisteredCount"]/@e["Capacity"]</td><td class="num">@(e.Str("Status") == "Completed" ? e["AttendedCount"] : "-")</td><td class="num">@(e["AverageRating"] ?? "-")</td></tr>}</table>
+</div>

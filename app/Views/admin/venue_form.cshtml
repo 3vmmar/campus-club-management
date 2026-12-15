@@ -1,0 +1,24 @@
+@{
+    var venue = V("venue") as Row;
+    object? Val(string k, object? d) => FormRow.Has(k) ? FormRow[k] : d;
+    var has = venue != null && T(venue["Facilities"]) ? venue.Str("Facilities")!.Split(", ").ToList() : new List<string>();
+    var others = has.Where(f => !C.Facilities.Contains(f)).ToList();
+}
+<h1>@Title</h1>
+<div class="card" style="max-width:720px">
+  <form method="post" action="@(venue != null ? "/admin/venues/" + venue["VenueID"] + "/edit" : "/admin/venues/new")" class="stack">
+    <label>Name <input name="name" value="@Val("name", venue != null ? venue["Name"] : "")" required minlength="3" maxlength="80"></label>
+    <div class="grid g2">
+      <label>Type <select name="venueType" required>@foreach (var t in C.VenueTypes) {<option @Sel(Val("venueType", venue != null ? venue["VenueType"] : "")?.ToString() == t)>@t</option>}</select></label>
+      <label>Capacity <input type="number" name="capacity" min="1" max="10000" value="@Val("capacity", venue != null ? venue["Capacity"] : "")" required></label>
+    </div>
+    <div class="grid g2">
+      <label>Building <input name="building" value="@Val("building", venue != null ? venue["Building"] : "")" required maxlength="50"></label>
+      <label>Room number <small>(optional)</small><input name="roomNumber" value="@Val("roomNumber", venue != null ? venue["RoomNumber"] ?? "" : "")" maxlength="15"></label>
+    </div>
+    <div><strong style="font-size:.88rem">Facilities</strong>
+      <div class="checks" style="margin-top:.35rem">@foreach (var f in C.Facilities) {<label><input type="checkbox" name="facilities" value="@f" @Chk(has.Contains(f))> @f</label>}</div></div>
+    <label>Other facilities <small>(comma separated)</small><input name="otherFacilities" value="@string.Join(", ", others)"></label>
+    <div class="row"><button>Save venue</button><a href="/admin/venues">Cancel</a></div>
+  </form>
+</div>

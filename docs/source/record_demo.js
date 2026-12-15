@@ -62,7 +62,7 @@ const OVERLAY = `
   await p.setContent(`<html><body style="margin:0;height:100vh;display:grid;place-items:center;background:radial-gradient(120% 80% at 0% 0%,#1d3560,#0f1a2b 60%);font-family:'Segoe UI',sans-serif;color:#fff">
     <div style="text-align:center"><div style="color:#8db8ff;letter-spacing:.2em;font-size:15px;font-weight:600">CSAI 202 · INTRODUCTION TO DATABASE SYSTEMS · TEAM 0001</div>
     <h1 style="font-size:48px;margin:18px 0 10px;letter-spacing:-.02em">Campus Club &amp; Event Management System</h1>
-    <div style="font-size:21px;color:#b6c2d4">Application demo · Node.js web application on a MySQL database</div>
+    <div style="font-size:21px;color:#b6c2d4">Application demo · C# (ASP.NET Core) web application on a MySQL database</div>
     <div style="font-size:17px;color:#8597b1;margin-top:26px">Ammar Ahmed · Yasmin Badran · Amany Abdelazeem</div></div></body></html>`);
   await wait(5500);
 

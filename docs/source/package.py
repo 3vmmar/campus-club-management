@@ -1,11 +1,11 @@
-"""Builds the submission zips in submission/ (without app/.env, node_modules and report sources)."""
+"""Builds the submission zips in submission/ (without app/.env, build output and report sources)."""
 import os, shutil, zipfile
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-SKIP_DIRS = {'node_modules', 'source', 'submission'}
+SKIP_DIRS = {'node_modules', 'bin', 'obj', 'source', 'submission'}
 PACKS = {
-    'CSAI202_F26_T0001_ProjectPhase1': ['README.md', 'app', 'database/mysql', 'database/backup', 'database/setup_database.ps1',
+    'CSAI202_F26_T0001_ProjectPhase1': ['README.md', 'CampusClub.slnx', 'app', 'tests', 'database/mysql', 'database/backup', 'database/setup_database.ps1',
                                         'docs/CSAI202_F26_T0001_ProjectPhase1.pdf', 'docs/screenshots'],
-    'CSAI202_F26_T0001_ProjectPhase2': ['README.md', 'app', 'database', 'docs/CSAI202_F26_T0001_ProjectPhase2.pdf',
+    'CSAI202_F26_T0001_ProjectPhase2': ['README.md', 'CampusClub.slnx', 'app', 'tests', 'database', 'docs/CSAI202_F26_T0001_ProjectPhase2.pdf',
                                         'docs/CSAI202_F26_T0001_ProjectPhase1.pdf', 'docs/CSAI202_F26_T0001_DemoVideo.mp4',
                                         'docs/demo_video_script.md', 'docs/screenshots'],
 }
@@ -21,7 +21,7 @@ for name, items in PACKS.items():
             for p in paths:
                 z.write(p, name + '/' + os.path.relpath(p, ROOT).replace(os.sep, '/'))
     with zipfile.ZipFile(out) as z:
-        bad = [n for n in z.namelist() if n.endswith('/.env') or 'node_modules' in n]
+        bad = [n for n in z.namelist() if n.endswith('/.env') or any(x in n for x in ('node_modules', '/bin/', '/obj/'))]
         print(name, len(z.namelist()), 'files', 'PROBLEM: ' + str(bad) if bad else 'clean')
     shutil.copy(os.path.join(ROOT, 'docs', name + '.pdf'), os.path.join(ROOT, 'submission'))
 shutil.copy(os.path.join(ROOT, 'docs', 'CSAI202_F26_T0001_DemoVideo.mp4'), os.path.join(ROOT, 'submission'))
@@ -31,7 +31,7 @@ FINAL = 'CSAI202_F26_T0001_FinalSubmission'
 out = os.path.join(ROOT, 'submission', FINAL + '.zip')
 top_files = ['docs/CSAI202_F26_T0001_ProjectPhase1.pdf', 'docs/CSAI202_F26_T0001_ProjectPhase2.pdf',
              'docs/CSAI202_F26_T0001_DemoVideo.mp4', 'README.md']
-trees = ['app', 'database', 'docs/screenshots', 'docs/demo_video_script.md']
+trees = ['CampusClub.slnx', 'app', 'tests', 'database', 'docs/screenshots', 'docs/demo_video_script.md']
 with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
     for f in top_files:
         if f == 'README.md':
@@ -41,7 +41,7 @@ with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
             text = text.replace(row, '\n'.join([
                 '| `CSAI202_F26_T0001_ProjectPhase1.pdf` | Project Phase 1 report: every application screen and its functionality |',
                 '| `CSAI202_F26_T0001_ProjectPhase2.pdf` | Final report: analysis, design, implementation and workload distribution |',
-                '| `CSAI202_F26_T0001_DemoVideo.mp4` | Demo video (3 min 22 s) |',
+                '| `CSAI202_F26_T0001_DemoVideo.mp4` | Demo video (3 min 20 s) |',
                 '| `docs/` | Screenshots of every screen and the demo video timeline |']))
             z.writestr(FINAL + '/README.md', text)
         else:
@@ -54,5 +54,5 @@ with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
         for p in paths:
             z.write(p, FINAL + '/' + os.path.relpath(p, ROOT).replace(os.sep, '/'))
 with zipfile.ZipFile(out) as z:
-    bad = [n for n in z.namelist() if n.endswith('/.env') or 'node_modules' in n]
+    bad = [n for n in z.namelist() if n.endswith('/.env') or any(x in n for x in ('node_modules', '/bin/', '/obj/'))]
     print(FINAL, len(z.namelist()), 'files', 'PROBLEM: ' + str(bad) if bad else 'clean')

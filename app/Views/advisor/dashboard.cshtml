@@ -1,0 +1,18 @@
+@{ var clubs = Rows("clubs"); var events = Rows("events"); var expenses = Rows("expenses"); }
+<h1>Supervised clubs</h1>
+<p class="sub">You supervise @clubs.Count clubs. @events.Count event proposals and @expenses.Count expense requests are waiting for you.</p>
+<div class="grid g4" style="margin-bottom:1.25rem">
+  <div class="kpi"><b>@clubs.Count</b><span>Clubs supervised</span></div>
+  <div class="kpi"><b><a href="/advisor/events">@events.Count</a></b><span>Event proposals to decide</span></div>
+  <div class="kpi"><b><a href="/advisor/expenses">@expenses.Count</a></b><span>Expense requests to decide</span></div>
+  <div class="kpi"><b>@Fmt.Num(clubs.Sum(c => N(c["MemberCount"])))</b><span>Students in your clubs</span></div>
+</div>
+<div class="card">
+  <table><tr><th>Club</th><th>Status</th><th class="num">Members</th><th class="num">Events</th><th>Last event</th><th class="num">Avg rating</th><th>Waiting for you</th></tr>
+    @foreach (var c in clubs)
+    {<tr>
+      <td><a href="/advisor/clubs/@c["ClubID"]"><strong>@c["Name"]</strong></a><br><small>@c["Category"]</small></td><td>@Badge(c["Status"])</td>
+      <td class="num">@c["MemberCount"]</td><td class="num">@c["EventCount"]</td><td>@Fmt.Date(c["LastEventDate"])</td><td class="num">@(c["AvgRating"] ?? "-")</td>
+      <td>@(T(c["PendingEvents"]) ? c["PendingEvents"] + " events" : "") @(T(c["PendingExpenses"]) ? c["PendingExpenses"] + " expenses" : "")@(!T(c["PendingEvents"]) && !T(c["PendingExpenses"]) ? "-" : "")</td>
+    </tr>}</table>
+</div>

@@ -1,0 +1,16 @@
+@{ var venues = Rows("venues"); }
+<div class="head"><div><h1>Venues</h1><p class="sub">Retired venues are kept for history but cannot be booked.</p></div><a class="btn" href="/admin/venues/new">Add venue</a></div>
+<div class="card">
+  <table><tr><th>Venue</th><th>Type</th><th class="num">Capacity</th><th>Facilities</th><th class="num">Confirmed bookings</th><th class="num">Booked hours</th><th>Status</th><th></th></tr>
+    @foreach (var v in venues)
+    {
+      var active = v.Str("Status") == "Active";
+      <tr>
+      <td><strong>@v["Name"]</strong><br><small>@v["Building"]@(T(v["RoomNumber"]) ? ", " + v["RoomNumber"] : "")</small></td><td>@v["VenueType"]</td><td class="num">@v["Capacity"]</td>
+      <td><small>@(T(v["Facilities"]) ? v["Facilities"] : "-")</small></td><td class="num">@v["ConfirmedBookings"]</td><td class="num">@v["BookedHours"]</td><td>@Badge(v["Status"])</td>
+      <td class="num"><div class="row" style="justify-content:flex-end"><a class="btn small sec" href="/admin/venues/@v["VenueID"]/edit">Edit</a>
+        <form method="post" action="/admin/venues/@v["VenueID"]/status" @(active ? Html.Raw("data-confirm=\"Retire this venue? It can no longer be booked.\"") : null)><input type="hidden" name="status" value="@(active ? "Retired" : "Active")">
+          <button class="small @(active ? "danger" : "ok")">@(active ? "Retire" : "Reactivate")</button></form></div></td>
+    </tr>
+    }</table>
+</div>

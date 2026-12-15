@@ -28,11 +28,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-dotnet@v6
         with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: app/package-lock.json
+          dotnet-version: 10.0.x
 
       - name: Create the database and load the sample data
         run: |
@@ -46,9 +44,8 @@ jobs:
             CREATE USER 'campusclub_app'@'%' IDENTIFIED BY 'ci-app-password';
             GRANT SELECT, INSERT, UPDATE, DELETE, EXECUTE ON CampusClubDB.* TO 'campusclub_app'@'%';"
 
-      - name: Install dependencies
-        working-directory: app
-        run: npm ci
+      - name: Build the application and the test
+        run: dotnet build CampusClub.slnx --configuration Release
 
       - name: Start the application
         working-directory: app
@@ -61,13 +58,12 @@ jobs:
           PORT: 3000
           SESSION_SECRET: ci-session-secret
         run: |
-          nohup node server.js > server.log 2>&1 &
+          nohup dotnet bin/Release/net10.0/CampusClub.dll > server.log 2>&1 &
           for i in $(seq 1 30); do curl -sf -o /dev/null http://localhost:3000/login && exit 0; sleep 1; done
           cat server.log; exit 1
 
       - name: Run the end-to-end test
-        working-directory: app
-        run: npm test -- http://localhost:3000
+        run: dotnet run --project tests/SmokeTest --configuration Release --no-build -- http://localhost:3000
 
       - name: Server log
         if: always()

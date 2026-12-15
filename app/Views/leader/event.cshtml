@@ -1,0 +1,146 @@
+@{
+    var club = (Row)V("club")!; var ev = (Row)V("ev")!;
+    var b = "/leader/" + club["ClubID"] + "/events/" + ev["EventID"];
+    var status = ev.Str("Status");
+    var live = status is "Proposed" or "Approved";
+    var bookings = Rows("bookings"); var registrants = Rows("registrants"); var expenses = Rows("expenses"); var venues = Rows("venues");
+    var budget = V("budget") as Row;
+    long fiscalYear = V("fiscalYear");
+    bool started = V("started"), ended = V("ended"), hasLiveBooking = V("hasLiveBooking");
+    var regs = registrants.Where(r => r.Str("Status") == "Registered").ToList();
+}
+<div class="head">
+  <div><h1>@ev["Title"]</h1>
+    <div class="row">@Badge(ev["Status"])<span class="badge">@ev["Category"]</span><small>@Fmt.DateTime(ev["StartDateTime"]) – @Fmt.Time(ev["EndDateTime"])</small></div></div>
+  <div class="row">
+    @if (status == "Proposed") {<a class="btn sec" href="@b/edit">Edit proposal</a>}
+    @if (status == "Approved" && ended) {<form method="post" action="@b/complete"><button class="ok">Mark as completed</button></form>}
+    @if (status is "Approved" or "Completed") {<a class="btn sec" href="/events/@ev["EventID"]">Public page</a>}
+  </div>
+</div>
+
+<div class="grid g2">
+  <div class="card">
+    <h2>Overview</h2>
+    <dl class="facts">
+      <dt>Proposed by</dt><dd>@(T(ev["CreatedByName"]) ? ev["CreatedByName"] : "-")</dd>
+      <dt>Advisor decision</dt><dd>@(T(ev["ApprovedByName"]) ? ev["ApprovedByName"] + " on " + Fmt.Date(ev["ApprovalDecisionDate"]) : "Waiting for the advisor")</dd>
+      @if (T(ev["ApprovalComment"])) {<dt>Advisor comment</dt><dd>@ev["ApprovalComment"]</dd>}
+      <dt>Venue</dt><dd>@(T(ev["VenueName"]) ? ev["VenueName"] : "No confirmed venue yet")</dd>
+      <dt>Registrations</dt><dd>@ev["RegisteredCount"] of @ev["Capacity"] seats</dd>
+      @if (status == "Completed") {<dt>Attended</dt><dd>@ev["AttendedCount"] (@(ev["AttendanceRatePct"] ?? "-")%)</dd><dt>Rating</dt><dd>@(ev["AverageRating"] ?? "-") / 5</dd>}
+    </dl>
+  </div>
+  <div class="card">
+    <h2>Venue booking</h2>
+    @if (bookings.Count > 0)
+    {
+    <table>@foreach (var bk in bookings) {<tr><td>@bk["VenueName"]<br><small>@Fmt.DateTime(bk["StartTime"]) – @Fmt.Time(bk["EndTime"])</small></td>
+      <td>@Badge(bk["Status"])@if (T(bk["AdminNote"])) {<br><small>@bk["AdminNote"]</small>}</td></tr>}</table>
+    }
+    else
+    {
+      <p class="empty">No venue requested yet.</p>
+    }
+    @if (live && !hasLiveBooking)
+    {
+      <form method="post" action="@b/book" class="stack" style="margin-top:.75rem">
+        <label>Venue <small>(only venues with at least @ev["Capacity"] seats; busy = already booked at this time)</small>
+          <select name="venueId" required><option value="">Choose a venue</option>
+            @foreach (var v in venues) {<option value="@v["VenueID"]">@v["Name"] · @(v["Capacity"] + " seats" + (T(v["Facilities"]) ? " · " + v["Facilities"] : "") + (T(v["Busy"]) ? " · BUSY" : ""))</option>}</select></label>
+        <div class="grid g2">
+          <label>From <input type="datetime-local" name="start" value="@Fmt.ToInput(ev["StartDateTime"])" required></label>
+          <label>To <input type="datetime-local" name="end" value="@Fmt.ToInput(ev["EndDateTime"])" required></label>
+        </div>
+        <div><button>Request venue</button></div>
+      </form>
+    }
+  </div>
+</div>
+
+@if (started && status is "Approved" or "Completed")
+{
+<div class="card">
+  <h2>Attendance</h2>
+  @if (regs.Count == 0)
+  {
+    <p class="empty">Nobody registered.</p>
+  }
+  else
+  {
+  <form method="post" action="@b/attendance">
+    <table><tr><th>Student</th><th>Student no.</th><th>Attendance</th></tr>
+      @foreach (var r in regs) {<tr><td>@r["Name"]</td><td>@r["StudentNumber"]</td>
+        <td><div class="checks">@foreach (var s in new[] { "Attended", "Absent", "Pending" }) {<label><input type="radio" name="@("att_" + r["StudentID"])" value="@s" @Chk(r.Str("AttendanceStatus") == s)> @s</label>}</div></td></tr>}
+    </table>
+    <div style="margin-top:.75rem"><button>Save attendance</button></div>
+  </form>
+  }
+</div>
+}
+else
+{
+<div class="card">
+  <h2>Registered students (@regs.Count)</h2>
+  @if (registrants.Count == 0)
+  {
+    <p class="empty">No registrations yet.</p>
+  }
+  else
+  {
+  <table><tr><th>Student</th><th>Registered</th><th>Status</th></tr>@foreach (var r in registrants) {<tr><td>@r["Name"]</td><td>@Fmt.DateTime(r["RegisteredAt"])</td><td>@Badge(r["Status"])</td></tr>}</table>
+  }
+</div>
+}
+
+<div class="grid g2">
+  <div class="card">
+    <h2>Expenses</h2>
+    <p class="muted">Charged to the @fiscalYear/@(fiscalYear + 1) @("budget" + (budget != null ? " (" + Fmt.Money(budget["AllocatedAmount"]) + " allocated)" : " - not allocated yet")).</p>
+    @if (expenses.Count > 0) {<table>@foreach (var x in expenses) {<tr><td>@x["Category"]<br><small>@x["Description"]</small></td><td class="num">@Fmt.Money(x["Amount"])</td><td>@Badge(x["Status"])@if (T(x["Justification"])) {<br><small>@x["Justification"]</small>}</td></tr>}</table>}
+    @if (status is "Proposed" or "Approved" or "Completed")
+    {
+    <form method="post" action="@b/expense" class="stack" style="margin-top:.75rem">
+      <div class="grid g2">
+        <label>Amount (EGP) <input name="amount" inputmode="decimal" required placeholder="1500"></label>
+        <label>Category <select name="category" required>@foreach (var c in C.ExpenseCategories) {<option>@c</option>}</select></label>
+      </div>
+      <label>What is it for? <input name="description" required minlength="5" maxlength="500"></label>
+      <div><button class="sec">Submit expense request</button></div>
+    </form>
+    }
+  </div>
+  <div class="card">
+    <h2>Notify registered students</h2>
+    <form method="post" action="@b/notify" class="stack">
+      <label>Title <input name="title" required maxlength="150" value="Update: @ev["Title"]"></label>
+      <label>Message <textarea name="body" required maxlength="4000"></textarea></label>
+      <div><button class="sec">Send to registrants</button></div>
+    </form>
+  </div>
+</div>
+
+@if (live)
+{
+<div class="grid g2">
+  @if (status == "Approved" && !started)
+  {
+  <div class="card">
+    <h2>Reschedule</h2>
+    <p class="muted">The event goes back to the advisor for approval, the venue booking is released and registered students are notified.</p>
+    <form method="post" action="@b/reschedule" class="stack">
+      <div class="grid g2"><label>New start <input type="datetime-local" name="start" required></label><label>New end <input type="datetime-local" name="end" required></label></div>
+      <label>Reason <small>(optional)</small><input name="reason" maxlength="300"></label>
+      <div><button class="sec">Reschedule</button></div>
+    </form>
+  </div>
+  }
+  <div class="card">
+    <h2>Cancel event</h2>
+    <form method="post" action="@b/cancel" class="stack" data-confirm="Cancel this event? Registered students will be notified.">
+      <label>Reason <small>(sent to registered students)</small><input name="reason" maxlength="300"></label>
+      <div><button class="danger">Cancel event</button></div>
+    </form>
+  </div>
+</div>
+}

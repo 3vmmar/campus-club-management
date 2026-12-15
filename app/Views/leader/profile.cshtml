@@ -1,0 +1,13 @@
+@{ var club = (Row)V("club")!; var info = (Row)V("clubInfo")!; }
+<h1>Club profile</h1>
+<p class="sub">What students see on the club page. The name can only be changed by the administration.</p>
+<div class="card" style="max-width:720px">
+  <form method="post" action="/leader/@club["ClubID"]/profile" class="stack">
+    <label>Name <input value="@info["Name"]" disabled></label>
+    <label>Category <select name="category" required>@foreach (var c in C.ClubCategories) {<option @Sel((T(Form.category) ? (string)Form.category : info.Str("Category")) == c)>@c</option>}</select></label>
+    <label>Description <textarea name="description" required minlength="20" maxlength="1000">@(T(Form.description) ? Form.description : info["Description"] ?? "")</textarea></label>
+    <label>Meeting schedule <input name="meetingSchedule" value="@(T(Form.meetingSchedule) ? Form.meetingSchedule : info["MeetingSchedule"] ?? "")" maxlength="100"></label>
+    <label>Contact e-mail <input name="contactEmail" type="email" value="@(T(Form.contactEmail) ? Form.contactEmail : info["ContactEmail"] ?? "")" maxlength="100"></label>
+    <div><button>Save profile</button></div>
+  </form>
+</div>

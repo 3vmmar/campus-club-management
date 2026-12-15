@@ -1,0 +1,30 @@
+@{
+    var rows = Rows("rows"); var byCat = Rows("byCat");
+    long fy = V("fy"); var years = (List<long>)V("years")!;
+    var maxA = byCat.Select(c => N(c["ApprovedAmount"])).Append(1).Max();
+}
+<div class="head"><div><h1>Budgets</h1><p class="sub">Allocate and adjust yearly club budgets. An allocation can never be lowered below what is already approved.</p></div>
+  <form method="get" action="/admin/budgets" class="inline"><label>Fiscal year <select name="fy" onchange="this.form.submit()">@foreach (var y in years) {<option value="@y" @Sel(y == fy)>@y/@(y + 1)</option>}</select></label></form></div>
+<div class="card">
+  <table><tr><th>Club</th><th class="num">Allocated</th><th class="num">Spent</th><th class="num">Pending</th><th>Utilization</th><th>Allocate / adjust (EGP)</th></tr>
+    @foreach (var r in rows)
+    {
+      var has = r["AllocatedAmount"] != null;
+      <tr>
+      <td><a href="/admin/clubs/@r["ClubID"]">@r["ClubName"]</a> @(r.Str("Status") != "Active" ? Badge(r["Status"]) : null)<br><small>@(T(r["AllocatedBy"]) ? "by " + r["AllocatedBy"] : "no budget yet")@(T(r["LastAdjustedAt"]) ? " · adjusted " + Fmt.Date(r["LastAdjustedAt"]) : "")</small></td>
+      <td class="num">@(has ? Fmt.Money(r["AllocatedAmount"]) : "-")</td><td class="num">@(r["SpentAmount"] != null ? Fmt.Money(r["SpentAmount"]) : "-")</td>
+      <td class="num">@(r["PendingAmount"] != null ? Fmt.Money(r["PendingAmount"]) : "-")</td>
+      <td>@(has ? Bar(r["UtilizationPct"], 100, r["UtilizationPct"] + "%") : null)</td>
+      <td><form class="inline" method="post" action="/admin/budgets"><input type="hidden" name="clubId" value="@r["ClubID"]"><input type="hidden" name="fy" value="@fy">
+        <input name="amount" inputmode="decimal" required value="@(has ? Fmt.Num(r["AllocatedAmount"]) : "")" style="width:110px">
+        <input name="notes" maxlength="500" placeholder="Note" value="@(r["Notes"] ?? "")" style="width:160px">
+        <button class="small">@(has ? "Adjust" : "Allocate")</button></form></td>
+    </tr>
+    }</table>
+</div>
+<div class="card">
+  <h2>Spending by category (@fy/@(fy + 1))</h2>
+  @if (byCat.Count == 0) { <p class="empty">No expense requests in this year.</p> }
+  <table><tr><th>Category</th><th class="num">Requests</th><th class="num">Approved</th><th class="num">Rejected</th><th>Approved amount</th></tr>
+    @foreach (var c in byCat) {<tr><td>@c["Category"]</td><td class="num">@c["Requests"]</td><td class="num">@c["Approved"]</td><td class="num">@c["Rejected"]</td><td>@Bar(c["ApprovedAmount"], maxA, Fmt.Money(c["ApprovedAmount"]))</td></tr>}</table>
+</div>

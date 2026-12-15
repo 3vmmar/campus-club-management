@@ -1,0 +1,38 @@
+@{
+    var k = (Row)V("k")!; long fy = V("fy");
+    var pendingClubs = Rows("pendingClubs"); var bookings = Rows("bookings"); var months = Rows("months");
+    var maxE = months.Select(m => N(m["Events"])).Append(1).Max();
+}
+<h1>Student affairs overview</h1>
+<p class="sub">Fiscal year @fy/@(fy + 1). Items that need your decision are listed below.</p>
+<div class="grid g4" style="margin-bottom:1.25rem">
+  <div class="kpi"><b>@k["ActiveClubs"]</b><span>Active clubs</span></div>
+  <div class="kpi"><b>@k["StudentsInClubs"] / @k["Students"]</b><span>Students in at least one club</span></div>
+  <div class="kpi"><b>@k["Events"]</b><span>Approved and completed events</span></div>
+  <div class="kpi"><b>@(k["AttendanceRatePct"] ?? "-")%</b><span>Attendance rate · rating @(k["AvgRating"] ?? "-")/5</span></div>
+</div>
+<div class="grid g2">
+  <div>
+    <div class="card">
+      <div class="head" style="margin-bottom:.5rem"><h2>Club requests (@pendingClubs.Count)</h2><a href="/admin/clubs?status=Pending">Open</a></div>
+      @if (pendingClubs.Count == 0) { <p class="empty">No requests waiting.</p> }
+      <table>@foreach (var c in pendingClubs) {<tr><td><a href="/admin/clubs/@c["ClubID"]">@c["Name"]</a><br><small>@c["Category"] · by @c["FounderName"] · @Fmt.Date(c["RequestDate"])</small></td></tr>}</table>
+    </div>
+    <div class="card">
+      <div class="head" style="margin-bottom:.5rem"><h2>Venue requests (@bookings.Count)</h2><a href="/admin/bookings">Open</a></div>
+      @if (bookings.Count == 0) { <p class="empty">No booking requests waiting.</p> }
+      <table>@foreach (var b in bookings) {<tr><td>@b["VenueName"]<br><small>@b["EventTitle"] · @b["ClubName"]</small></td><td>@Fmt.DateTime(b["StartTime"])</td><td>@(T(b["Conflicts"]) ? "Conflict" : "")</td></tr>}</table>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <h2>Budget @fy/@(fy + 1)</h2>
+      @Bar(k["Spent"], k["Allocated"], Fmt.Money(k["Spent"]) + " spent of " + Fmt.Money(k["Allocated"]))
+      <p style="margin-bottom:0"><a href="/admin/budgets">Manage budgets</a></p>
+    </div>
+    <div class="card">
+      <h2>Events per month</h2>
+      <table>@foreach (var m in months) {<tr><td style="width:80px">@m["Month"]</td><td>@Bar(m["Events"], maxE, m["Events"] + " events · " + m["Registrations"] + " registrations")</td></tr>}</table>
+    </div>
+  </div>
+</div>

@@ -3,6 +3,7 @@
  *   docs/CSAI202_F26_T0001_ProjectPhase1.pdf  - application screens, database, queries
  *   docs/CSAI202_F26_T0001_ProjectPhase2.pdf  - final report: analysis, design, implementation, workload
  *
+ * The application is C# (app/); this report builder is a separate Node script.
  * Needs: Node 20+, Python 3 with pymupdf and Pillow, Microsoft Edge, and playwright-core
  *   (npm install playwright-core   or set PLAYWRIGHT_CORE to its folder).
  * Usage (from the project folder):  node docs/source/build_reports.js
@@ -17,7 +18,11 @@ const SRC = __dirname;
 const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 const screens = require('./screens');
 const workload = JSON.parse(fs.readFileSync(path.join(SRC, 'workload.json'), 'utf8'));
-const queries = require(path.join(ROOT, 'app', 'src', 'queries'));
+// name, area and title of every statement, read from the C# source app/Data/Queries.cs
+const QUOTES = '"'.repeat(3);
+const queries = [...fs.readFileSync(path.join(ROOT, 'app', 'Data', 'Queries.cs'), 'utf8')
+  .matchAll(new RegExp(`new\\("([^"]+)", "([^"]+)", "((?:[^"\\\\]|\\\\.)*)", ${QUOTES}\\n([\\s\\S]*?)\\n\\s*${QUOTES}\\)`, 'g'))]
+  .map((m) => ({ name: m[1], area: m[2], title: m[3], sql: m[4].trim() }));
 const manifest = JSON.parse(fs.readFileSync(path.join(DOCS, 'screenshots', 'manifest.json'), 'utf8'));
 
 // ---------------------------------------------------------------- helpers
@@ -142,9 +147,9 @@ function queriesTable() {
 
 function runInstructions() {
   return `<ol>
-<li>Install Node.js 20.6+ and MySQL 8.0+ (tested with MySQL 9.1 and 8.4).</li>
+<li>Install the .NET 10 SDK and MySQL 8.0+ (tested with MySQL 9.1 and 8.4).</li>
 <li>In PowerShell, from the project folder, run <code>.\\database\\setup_database.ps1</code>. It asks for the MySQL root password (hidden), creates <code>CampusClubDB</code> with its sample data, creates the least-privilege account <code>campusclub_app</code> and writes <code>app\\.env</code>.</li>
-<li>Run <code>cd app</code>, <code>npm install</code>, <code>npm start</code> and open <code>http://localhost:3000</code>.</li></ol>
+<li>Run <code>cd app</code>, then <code>dotnet run</code>, and open <code>http://localhost:3000</code>.</li></ol>
 ${table(['Role', 'Username', 'Password'], [['First admin (must change the password at first login)', '<code>admin</code>', '<code>Admin@2026</code>'], ['Admin', '<code>mona.hassan</code>', '<code>Club@2026</code>'],
     ['Faculty advisor', '<code>dr.ahmed.samir</code>', '<code>Club@2026</code>'], ['Club leader (President, Robotics &amp; AI Club)', '<code>lina.sherif</code>', '<code>Club@2026</code>'], ['Student', '<code>mariam.fawzy</code>', '<code>Club@2026</code>']])}
 <p>All sample accounts share the test password <code>Club@2026</code>. The sample data describes the first term of the academic year 2026/2027, up to December 2026.</p>`;
@@ -164,10 +169,10 @@ function phase1() {
   d.h1('Running the Application');
   d.add(runInstructions());
   d.h1('Database with Sample Data');
-  d.add(`<p>The database <code>CampusClubDB</code> is created by <code>database/mysql/01_create_database.sql</code> (17 tables, 8 indexes, 15 triggers, 2 stored procedures, 5 views and the first admin account) and filled by <code>02_sample_data.sql</code>. The sample data is produced by a deterministic generator (<code>app/tools/generate_sample_data.js</code>) that inserts rows in an order that satisfies every trigger, so the data is consistent with all business rules: no overlapping confirmed bookings, no event above capacity, feedback only from attendees and no club above its budget.</p>`);
+  d.add(`<p>The database <code>CampusClubDB</code> is created by <code>database/mysql/01_create_database.sql</code> (17 tables, 8 indexes, 15 triggers, 2 stored procedures, 5 views and the first admin account) and filled by <code>02_sample_data.sql</code>. The sample data is produced by a deterministic generator (<code>app/Tools/SampleData.cs</code>, run with <code>dotnet run -- generate-sample-data</code>) that inserts rows in an order that satisfies every trigger, so the data is consistent with all business rules: no overlapping confirmed bookings, no event above capacity, feedback only from attendees and no club above its budget.</p>`);
   d.add(table(['Table', 'Rows', 'Content'], ROWS.map((r) => [r[0], r[1], r[2]])));
   d.h1('Application Queries');
-  d.add(`<p><code>database/mysql/03_application_queries.sql</code> lists the ${allQ.length} SQL statements of the application, grouped by user type and numbered Q001-Q${String(allQ.length).padStart(3, '0')}, each with a one-line description. It is generated from <code>app/src/queries.js</code>, the single file from which the application runs every statement, so the file and the application cannot differ. Every <code>?</code> is a parameter bound by the database driver (prepared statement).</p>`);
+  d.add(`<p><code>database/mysql/03_application_queries.sql</code> lists the ${allQ.length} SQL statements of the application, grouped by user type and numbered Q001-Q${String(allQ.length).padStart(3, '0')}, each with a one-line description. It is generated from <code>app/Data/Queries.cs</code>, the single file from which the application runs every statement, so the file and the application cannot differ. Every <code>?</code> is a parameter bound by the database driver (prepared statement).</p>`);
   d.add(queriesTable());
   d.h1('Application Screens');
   d.add(`<p>Screens are organized by operation, not by table: each user type has its own menu, and the menu of a student shows one extra section for every club in which he/she is a leader. Names are shown everywhere instead of IDs. The screenshots were taken from the running application connected to MySQL 9.1 with the sample data.</p>`);
@@ -184,7 +189,7 @@ function phase2() {
     ['Softcopy of the project (.zip): logic fully developed + input data validation', '<code>app/</code>; validation in Section 17'],
     ['Layers fully integrated', 'Section 13 (architecture) and Section 23 (end-to-end tests)'],
     ['Database creation scripts with ready sample data', '<code>database/mysql/01_create_database.sql</code>, <code>02_sample_data.sql</code>, <code>database/setup_database.ps1</code>; SQL Server version in <code>database/sqlserver/</code>'],
-    ['Project demo video (5 minutes max)', '<code>CSAI202_F26_T0001_DemoVideo.mp4</code>: 3 min 22 s walkthrough of all user types (timeline: <code>docs/demo_video_script.md</code>)'],
+    ['Project demo video (5 minutes max)', '<code>CSAI202_F26_T0001_DemoVideo.mp4</code>: 3 min 20 s walkthrough of all user types (timeline: <code>docs/demo_video_script.md</code>)'],
     ['All delivered reports in one document: analysis, design, implementation', 'Parts A, B and C of this report'],
     ['Workload distribution for the entire project', 'Section 25'],
     ['User support (15%)', 'Section 16'], ['Functionality (50%)', 'Sections 21, 22 and 23'], ['Reporting facility (20%)', 'Section 19'], ['GUI (15%)', 'Sections 20 and 22']]));
@@ -289,12 +294,12 @@ function phase2() {
   d.h1('Architecture and Technology');
   d.add(`<p>The system is a three-layer web application. Every request passes through all three layers, and every rule that protects the data is enforced in the database layer, so it holds even if the application has a defect.</p>`);
   d.add(table(['Layer', 'Implementation'], [
-    ['Presentation', 'Server-rendered HTML pages (EJS templates, 38 pages) with one stylesheet; works in any browser, no client framework. Folder <code>app/views</code>, <code>app/public</code>.'],
-    ['Application logic', 'Node.js + Express. One route module per user type (<code>auth</code>, <code>account</code>, <code>student</code>, <code>leader</code>, <code>advisor</code>, <code>admin</code>), session-based authentication, role guards, input validation (<code>app/src/util.js</code>).'],
-    ['Data access', '<code>app/src/queries.js</code> holds every SQL statement by name; <code>app/src/db.js</code> runs them with bound parameters through a connection pool, wraps multi-step operations in transactions and turns database errors into readable messages.'],
+    ['Presentation', 'Server-rendered HTML pages (Razor views, 38 pages) with one stylesheet; works in any browser, no client framework. Folders <code>app/Views</code>, <code>app/wwwroot</code>.'],
+    ['Application logic', 'C# on ASP.NET Core MVC. One controller per user type (<code>Auth</code>, <code>Account</code>, <code>Student</code>, <code>Leader</code>, <code>Advisor</code>, <code>Admin</code>), session-based authentication, role guards (<code>[Guard]</code> filter), input validation (<code>app/Infrastructure/Check.cs</code>).'],
+    ['Data access', '<code>app/Data/Queries.cs</code> holds every SQL statement by name; <code>app/Data/Db.cs</code> runs them with bound parameters through a connection pool, wraps multi-step operations in transactions and turns database errors into readable messages.'],
     ['Database', 'MySQL 9.1 (also tested on 8.4): tables, constraints, triggers, stored procedures and views from <code>database/mysql/01_create_database.sql</code>.']]));
-  d.add(table(['Component', 'Version', 'Use'], [['Node.js', '22', 'Runtime'], ['Express', '4.22', 'Web framework'], ['EJS', '7', 'HTML templates (escapes output by default)'],
-    ['mysql2', '3', 'MySQL driver, prepared statements, TLS'], ['bcryptjs', '3', 'Password hashing (cost 10)'], ['express-session', '1.19', 'Login sessions'], ['MySQL', '9.1 / 8.4', 'Database server']]));
+  d.add(table(['Component', 'Version', 'Use'], [['C#', '14', 'Programming language'], ['.NET', '10', 'Runtime'], ['ASP.NET Core MVC', '10', 'Web framework: controllers, routing, sessions'], ['Razor', '10', 'HTML views (escapes output by default)'],
+    ['MySqlConnector', '3.0', 'MySQL driver, prepared statements, TLS'], ['BCrypt.Net-Next', '4.2', 'Password hashing (cost 10)'], ['MySQL', '9.1 / 8.4', 'Database server']]));
   d.add(`<div class="warn"><b>Database engine.</b> The requirements name Microsoft SQL Server. SQL Server was not available on the team's machines, so the application runs on MySQL, which implements the same relational design. The SQL Server version of the schema and sample data is delivered in <code>database/sqlserver/</code>; it mirrors the tested MySQL scripts but was not executed in this phase because no SQL Server instance was available.</div>`);
   d.h1('Database Implementation');
   d.add(`<div class="kpis"><div><b>17</b>tables</div><div><b>15</b>triggers + 2 procedures</div><div><b>5</b>views</div><div><b>${allQ.length}</b>application queries</div></div>`);
@@ -327,7 +332,7 @@ function phase2() {
   d.h2('Sample data');
   d.add(table(['Table', 'Rows', 'Content'], ROWS.map((r) => [r[0], r[1], r[2]])));
   d.h1('Application Queries');
-  d.add(`<p>All ${allQ.length} statements are kept in <code>app/src/queries.js</code> and exported, grouped by user type, to <code>database/mysql/03_application_queries.sql</code>. User input is always passed as a bound parameter, never concatenated into SQL.</p>`);
+  d.add(`<p>All ${allQ.length} statements are kept in <code>app/Data/Queries.cs</code> and exported, grouped by user type, to <code>database/mysql/03_application_queries.sql</code>. User input is always passed as a bound parameter, never concatenated into SQL.</p>`);
   d.add(queriesTable());
   d.h1('User Support');
   d.add(table(['Requirement', 'Implementation'], [
@@ -382,7 +387,7 @@ function phase2() {
   d.h1('Testing');
   const results = fs.existsSync(path.join(SRC, 'test_results.txt')) ? fs.readFileSync(path.join(SRC, 'test_results.txt'), 'utf8') : '';
   const passed = (results.match(/(\d+)\/(\d+) checks passed/) || [])[0] || '';
-  d.add(`<p>An automated end-to-end test (<code>app/tools/smoke_test.js</code>, run with <code>npm test</code>) drives the application over HTTP exactly as a browser does: it signs in as every user type, opens every screen and runs the main workflows, including the cases that must be refused. Result on a fresh copy of the database, through the least-privilege account: <b>${esc(passed)}</b>.</p>`);
+  d.add(`<p>An automated end-to-end test (<code>tests/SmokeTest</code>, a C# console program run with <code>dotnet run --project tests/SmokeTest</code>) drives the application over HTTP exactly as a browser does: it signs in as every user type, opens every screen and runs the main workflows, including the cases that must be refused. Result on a fresh copy of the database, through the least-privilege account: <b>${esc(passed)}</b>.</p>`);
   d.add(table(['Area', 'What is checked'], [
     ['Accounts', 'Forced password change of the first admin; wrong password; access without login; sign-up with weak password and duplicate username; deactivated user cannot log in'],
     ['Admin', 'Every admin page; create admin and advisor (who must change the password); approve a club (founder becomes President); decide twice refused; assign advisor; allocate budget; budget below spending refused; invalid amount refused; add venue with facilities; publish announcement; deactivate / reactivate account'],
@@ -391,10 +396,10 @@ function phase2() {
     ['Admin bookings', 'Reject without reason refused; confirm booking'],
     ['Student', 'Every student page; leader pages refused; register, double registration refused, cancel, register again; full event refused by the capacity trigger; feedback; feedback from non-attendee refused; club request; apply and withdraw; mark announcements read'],
     ['Notifications', 'Cancelling an event delivers a notice to every registered student']]));
-  d.add(`<p>In addition, all ${allQ.length - 1} parameterized statements were prepared on MySQL 9.1 to validate every table and column name, every screen was opened for each user type on MySQL 9.1, and the setup script was run on a clean server.</p>`);
+  d.add(`<p>In addition, all ${allQ.length} parameterized statements were prepared on MySQL 8.4 to validate every table and column name, every screen was opened for each user type on MySQL 9.1, and the setup script was run on a clean server.</p>`);
   d.h2('Defects found and fixed during testing');
   d.add(table(['Defect', 'Fix'], [
-    ['A user who had to change the password was redirected in a loop (the exemption compared the path inside the /account router)', 'Compare the full request URL'],
+    ['A user who had to change the password was redirected in a loop (the exemption compared only part of the request path)', 'Compare the full request URL'],
     ['The "password changed" message was lost after a second redirect', 'Redirect straight to the home page of the role'],
     ['A President could change his/her own role to another board role, leaving the club without a President', 'Refuse any change of the own President role until another President is named'],
     ['The club page selected a column that the statistics view does not expose', 'Join the Event table for the end time'],
@@ -402,7 +407,7 @@ function phase2() {
     ['The first database login after a server restart failed (caching_sha2_password needs an encrypted connection)', 'The application connects over TLS']]));
   d.h1('Delivered Files and How to Run');
   d.add(table(['Path', 'Contents'], [
-    ['<code>app/</code>', 'Web application source (run <code>npm install</code> once)'], ['<code>database/mysql/</code>', 'Creation script, sample data, application queries'],
+    ['<code>app/</code>', 'Web application source in C# (ASP.NET Core); <code>tests/</code> holds the end-to-end test'], ['<code>database/mysql/</code>', 'Creation script, sample data, application queries'],
     ['<code>database/sqlserver/</code>', 'The same schema and sample data in T-SQL'], ['<code>database/setup_database.ps1</code>', 'One-step setup on MySQL'],
     ['<code>database/backup/CampusClubDB_backup.sql</code>', 'Full backup (mysqldump) of the database with sample data, triggers, procedures and views'],
     ['<code>docs/</code>', 'This report, the Project Phase 1 report, the screenshots, the demo video and its timeline'], ['<code>README.md</code>', 'Setup and run instructions']]));

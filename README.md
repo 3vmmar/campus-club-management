@@ -1,11 +1,11 @@
 # Campus Club & Event Management System
 
 [![CI](https://github.com/3vmmar/campus-club-management/actions/workflows/ci.yml/badge.svg)](https://github.com/3vmmar/campus-club-management/actions/workflows/ci.yml)
-![Node.js 20.6+](https://img.shields.io/badge/Node.js-20.6%2B-339933?logo=node.js&logoColor=white)
-![Express 4](https://img.shields.io/badge/Express-4-000000?logo=express&logoColor=white)
+![C# / .NET 10](https://img.shields.io/badge/C%23-.NET%2010-512BD4?logo=dotnet&logoColor=white)
+![ASP.NET Core MVC](https://img.shields.io/badge/ASP.NET%20Core-MVC%20%2B%20Razor-512BD4?logo=dotnet&logoColor=white)
 ![MySQL 8.0+](https://img.shields.io/badge/MySQL-8.0%2B-4479A1?logo=mysql&logoColor=white)
 
-A web application for university student activities, built on a relational database that
+A C# (ASP.NET Core) web application for university student activities, built on a relational database that
 enforces its own business rules. Students join clubs and register for events, club leaders
 run their clubs, faculty advisors approve events and spending, and the student affairs office
 manages clubs, venues, budgets and accounts.
@@ -48,7 +48,7 @@ admin and advisor is created in the application.
 | Integrity | 34 foreign keys, 30 CHECK constraints, unique indexes (one active President per club) |
 | Triggers | 15, plus 2 stored procedures: no overlapping venue bookings, event capacity, feedback only from attendees, budget ceiling, advisor-only decisions and more |
 | Views | 5 derived-data views: activity points, event statistics, club summary, budget utilization, venue usage |
-| Queries | 115 parameterized statements, all in [`app/src/queries.js`](app/src/queries.js) and exported to [`03_application_queries.sql`](database/mysql/03_application_queries.sql) |
+| Queries | 115 parameterized statements, all in [`app/Data/Queries.cs`](app/Data/Queries.cs) and exported to [`03_application_queries.sql`](database/mysql/03_application_queries.sql) |
 | Sample data | 49 users, 16 clubs, 38 events, 615 registrations, 194 ratings, 44 expense requests |
 
 Because the rules live in the database, they hold even if the application has a defect. The
@@ -72,17 +72,17 @@ overlapping confirmed booking already exists."*
 ```mermaid
 flowchart LR
     B[Browser] -->|HTTP, session cookie| R
-    subgraph App[Node.js application]
-        R[Express routes<br/>auth · account · student<br/>leader · advisor · admin] --> V[Validation and<br/>role checks]
-        V --> Q[queries.js<br/>115 named statements]
-        R --> T[EJS views<br/>38 page templates]
+    subgraph App[C# application · ASP.NET Core MVC]
+        R[Controllers<br/>auth · account · student<br/>leader · advisor · admin] --> V[Validation and<br/>role checks]
+        V --> Q[Queries.cs<br/>115 named statements]
+        R --> T[Razor views<br/>38 page templates]
     end
     Q -->|prepared statements, TLS,<br/>least-privilege account| DB[(MySQL<br/>17 tables · 15 triggers<br/>2 procedures · 5 views)]
 ```
 
-- **Presentation:** server-rendered EJS templates and one stylesheet. No client framework is needed.
-- **Application logic:** Express routes per user type, session-based login, role and ownership checks, and server-side validation of every field.
-- **Data access:** every statement is named in one file and executed with bound parameters. Multi-step operations run in transactions.
+- **Presentation:** server-rendered Razor views (`.cshtml`) and one stylesheet. No client framework is needed.
+- **Application logic:** one ASP.NET Core MVC controller per user type, session-based login, role and ownership checks (`[Guard]` filter), and server-side validation of every field.
+- **Data access:** every statement is named in one file and executed through MySqlConnector with bound parameters. Multi-step operations run in transactions.
 - **Security:**
   - Passwords are stored as bcrypt hashes. No password is hard-coded.
   - Sessions are regenerated at login. Cookies are HttpOnly and SameSite=Strict.
@@ -106,7 +106,7 @@ All 42 screens are in [`docs/screenshots`](docs/screenshots), and each one is de
 
 ### Requirements
 
-- Node.js 20.6 or newer (tested with 22)
+- .NET 10 SDK (C#)
 - MySQL 8.0 or newer (tested with 8.4 and 9.1)
 
 ### 1. Create the database
@@ -145,11 +145,11 @@ You can also restore the full backup with
 
 ```bash
 cd app
-npm install
-npm start
+dotnet run
 ```
 
-Open <http://localhost:3000>.
+Open <http://localhost:3000>. The connection settings are read from `app/.env` (or from
+environment variables of the same name).
 
 ### Sample accounts
 
@@ -166,16 +166,15 @@ of the 2026/2027 academic year.
 
 ## Testing
 
-[`app/tools/smoke_test.js`](app/tools/smoke_test.js) drives the running application over HTTP,
-as a browser would.
+[`tests/SmokeTest`](tests/SmokeTest/Program.cs) is a C# console program that drives the running
+application over HTTP, as a browser would.
 
 - It signs in as every user type, opens every screen and runs the main workflows (106 checks).
 - It also tries actions that must be refused: a second President, an over-capacity registration, feedback from a non-attendee, a budget below approved spending, an advisor acting on another club, and others.
 - It changes data, so run it against a fresh copy of the database:
 
 ```bash
-cd app
-npm test -- http://localhost:3000
+dotnet run --project tests/SmokeTest -- http://localhost:3000
 ```
 
 The [CI workflow](.github/workflows/ci.yml) runs it on every push. It builds the database from
@@ -186,11 +185,16 @@ application and runs all 106 checks.
 
 | Path | Contents |
 |---|---|
-| `app/` | Web application (Node.js, Express, EJS views, MySQL) |
-| `app/src/queries.js` | Every SQL statement the application runs, with `?` parameters |
-| `app/src/routes/` | One file per user type: `auth`, `account`, `student`, `leader`, `advisor`, `admin` |
-| `app/views/` | Screens (EJS templates), grouped by user type |
-| `app/tools/` | Sample-data generator, query exporter, end-to-end test |
+| `CampusClub.slnx` | Solution: the web application and its end-to-end test |
+| `app/` | Web application (C#, ASP.NET Core MVC, Razor views, MySQL) |
+| `app/Program.cs` | Start-up: configuration, sessions, error pages, routing |
+| `app/Data/Queries.cs` | Every SQL statement the application runs, with `?` parameters |
+| `app/Data/Db.cs` | Database access: prepared statements, transactions, database errors shown as friendly messages |
+| `app/Controllers/` | One controller per user type: `Auth`, `Account`, `Student`, `Leader`, `Advisor`, `Admin` |
+| `app/Infrastructure/` | Sessions, role checks, validation, formatting helpers |
+| `app/Views/` | Screens (Razor `.cshtml` views), grouped by user type |
+| `app/Tools/` | Sample-data generator (`dotnet run -- generate-sample-data`) and query exporter (`dotnet run -- export-queries`) |
+| `tests/SmokeTest/` | End-to-end test (106 checks) |
 | `database/mysql/01_create_database.sql` | Tables, constraints, indexes, triggers, views, first admin |
 | `database/mysql/02_sample_data.sql` | Sample data (30–600+ rows in the major tables) |
 | `database/mysql/03_application_queries.sql` | All 115 application queries, grouped by user type |
@@ -209,7 +213,7 @@ SQL Server instance was available.
 |---|---|
 | [Project Phase 1 report](docs/CSAI202_F26_T0001_ProjectPhase1.pdf) | Every application screen and its functionality |
 | [Final report](docs/CSAI202_F26_T0001_ProjectPhase2.pdf) | Analysis, design and implementation in one document, plus the workload distribution |
-| [Demo video](docs/CSAI202_F26_T0001_DemoVideo.mp4) | 3 min 22 s walkthrough of all four user types ([timeline](docs/demo_video_script.md)) |
+| [Demo video](docs/CSAI202_F26_T0001_DemoVideo.mp4) | 3 min 20 s walkthrough of all four user types ([timeline](docs/demo_video_script.md)) |
 
 The packaged submission (`CSAI202_F26_T0001_FinalSubmission.zip`) is attached to the
 [latest release](https://github.com/3vmmar/campus-club-management/releases/latest).

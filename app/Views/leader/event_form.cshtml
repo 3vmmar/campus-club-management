@@ -1,0 +1,23 @@
+@{
+    var club = (Row)V("club")!; var b = "/leader/" + club["ClubID"];
+    var ev = V("ev") as Row;
+    object? Val(string k, object? d) => FormRow.Has(k) ? FormRow[k] : d;
+}
+<h1>@(ev != null ? "Edit proposal" : "Propose an event")</h1>
+<p class="sub">The proposal goes to your faculty advisor for approval. Students can register once it is approved.</p>
+<div class="card" style="max-width:760px">
+  <form method="post" action="@(ev != null ? b + "/events/" + ev["EventID"] + "/edit" : b + "/events/new")" class="stack">
+    <label>Title <input name="title" value="@Val("title", ev != null ? ev["Title"] : "")" required minlength="3" maxlength="150"></label>
+    <label>Category <select name="category" required>@foreach (var c in C.EventCategories) {<option @Sel(Val("category", ev != null ? ev["Category"] : "")?.ToString() == c)>@c</option>}</select></label>
+    <label>Description <textarea name="description" maxlength="2000">@Val("description", ev != null ? ev["Description"] ?? "" : "")</textarea></label>
+    <div class="grid g2">
+      <label>Starts <input type="datetime-local" name="start" value="@Val("start", ev != null ? Fmt.ToInput(ev["StartDateTime"]) : "")" required></label>
+      <label>Ends <input type="datetime-local" name="end" value="@Val("end", ev != null ? Fmt.ToInput(ev["EndDateTime"]) : "")" required></label>
+    </div>
+    <div class="grid g2">
+      <label>Capacity <small>(maximum registrations)</small><input type="number" name="capacity" min="1" max="5000" value="@Val("capacity", ev != null ? ev["Capacity"] : "")" required></label>
+      <label>Expected attendance <small>(optional)</small><input type="number" name="expected" min="0" max="5000" value="@Val("expected", ev != null ? ev["ExpectedAttendance"] ?? "" : "")"></label>
+    </div>
+    <div class="row"><button>@(ev != null ? "Save changes" : "Send proposal")</button><a href="@(ev != null ? b + "/events/" + ev["EventID"] : b + "/events")">Cancel</a></div>
+  </form>
+</div>

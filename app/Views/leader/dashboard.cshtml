@@ -1,0 +1,56 @@
+@{
+    var club = (Row)V("club")!; var b = "/leader/" + club["ClubID"];
+    var stats = (Row)V("stats")!; var budget = V("budget") as Row;
+    var notes = Rows("notes"); var upcoming = Rows("upcoming"); var needAttendance = Rows("needAttendance");
+}
+<div class="head"><div><h1>@club["Name"]</h1><p class="sub">You are the club's @Fmt.Role(club["Role"]).</p></div>
+  <a class="btn" href="@b/events/new">Propose an event</a></div>
+<div class="grid g4" style="margin-bottom:1.25rem">
+  <div class="kpi"><b>@stats["MemberCount"]</b><span>Active members</span></div>
+  <div class="kpi"><b><a href="@b/members">@stats["PendingApplications"]</a></b><span>Applications to review</span></div>
+  <div class="kpi"><b>@(stats["AttendanceRatePct"] ?? "-")%</b><span>Attendance rate (completed events)</span></div>
+  <div class="kpi"><b>@(stats["AvgRating"] ?? "-")</b><span>Average event rating / 5</span></div>
+</div>
+<div class="grid g2">
+  <div>
+    @if (needAttendance.Count > 0)
+    {
+    <div class="card" style="border-color:#f0c98a">
+      <h2>Record attendance</h2>
+      <p class="muted">These events have ended. Record who attended and mark them completed.</p>
+      <table>@foreach (var e in needAttendance) {<tr><td><a href="@b/events/@e["EventID"]">@e["Title"]</a></td><td>@Fmt.Date(e["StartDateTime"])</td></tr>}</table>
+    </div>
+    }
+    <div class="card">
+      <div class="head" style="margin-bottom:.5rem"><h2>Upcoming events</h2><a href="@b/events">All events</a></div>
+      @if (upcoming.Count == 0) { <p class="empty">No upcoming events. Propose one.</p> }
+      <table>@foreach (var e in upcoming)
+      {
+        <tr><td><a href="@b/events/@e["EventID"]">@e["Title"]</a><br><small>@Fmt.DateTime(e["StartDateTime"])</small></td>
+          <td>@Badge(e["Status"])</td><td><small>Venue</small> @Badge(e["BookingStatus"] ?? "None")</td><td class="num">@e["RegisteredCount"]/@e["Capacity"]</td></tr>
+      }</table>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <h2>Budget @(budget != null ? budget["FiscalYear"] + "/" + (budget.Long("FiscalYear") + 1) : "")</h2>
+      @if (budget == null)
+      {
+        <p class="empty">No budget allocated yet.</p>
+      }
+      else
+      {
+        @Bar(budget["SpentAmount"], budget["AllocatedAmount"], Fmt.Money(budget["SpentAmount"]) + " of " + Fmt.Money(budget["AllocatedAmount"]) + " spent (" + budget["UtilizationPct"] + "%)")
+        <p style="margin:.6rem 0 0"><small>Remaining @Fmt.Money(budget["RemainingAmount"]) · pending requests @Fmt.Money(budget["PendingAmount"])</small></p>
+      }
+    </div>
+    <div class="card">
+      <h2>Notes from your advisor</h2>
+      @if (notes.Count == 0) { <p class="empty">No notes.</p> }
+      @foreach (var n in notes.Take(5))
+      {
+        <div class="note @(n.Str("NoteType") == "Warning" ? "warning" : "")">@Badge(n["NoteType"]) <small>@n["AdvisorName"] · @Fmt.Date(n["CreatedAt"])</small><div>@n["Content"]</div></div>
+      }
+    </div>
+  </div>
+</div>

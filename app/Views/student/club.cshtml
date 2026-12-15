@@ -1,0 +1,54 @@
+@{
+    var club = (Row)V("club")!;
+    var board = Rows("board"); var events = Rows("events");
+    var membership = V("membership") as Row;
+    var mStatus = membership?.Str("Status");
+}
+<div class="head">
+  <div><h1>@club["Name"]</h1><div class="row"><span class="badge">@club["Category"]</span>@Badge(club["Status"])</div></div>
+  <div class="row">
+    @if (club.Str("Status") == "Active" && (membership == null || new[] { "Withdrawn", "Rejected", "Removed" }.Contains(mStatus)))
+    {
+      <form method="post" action="/clubs/@club["ClubID"]/apply"><button>Apply to join</button></form>
+    }
+    else if (mStatus == "Pending")
+    {
+      @Badge("Pending") <small>Application sent on @Fmt.Date(membership!["ApplicationDate"])</small>
+      <form method="post" action="/clubs/@club["ClubID"]/withdraw" data-confirm="Withdraw your application?"><button class="danger small">Withdraw application</button></form>
+    }
+    else if (mStatus == "Active")
+    {
+      @Badge(membership!["Role"]) <small>Member since @Fmt.Date(membership["JoinDate"])</small>
+      <form method="post" action="/clubs/@club["ClubID"]/withdraw" data-confirm="Leave this club? Any board role will be removed."><button class="danger small">Leave club</button></form>
+    }
+  </div>
+</div>
+<div class="grid g2">
+  <div class="card">
+    <h2>About</h2>
+    <p>@club["Description"]</p>
+    <dl class="facts">
+      <dt>Meetings</dt><dd>@(T(club["MeetingSchedule"]) ? club["MeetingSchedule"] : "-")</dd>
+      <dt>Contact</dt><dd>@(T(club["ContactEmail"]) ? club["ContactEmail"] : "-")</dd>
+      <dt>Faculty advisor</dt><dd>@(T(club["AdvisorName"]) ? club["AdvisorTitle"] + " " + club["AdvisorName"] : "Not assigned")</dd>
+      <dt>Founded by</dt><dd>@club["FounderName"]</dd>
+      <dt>Members</dt><dd>@club["MemberCount"]</dd>
+      <dt>Events held</dt><dd>@club["EventCount"]</dd>
+      <dt>Average rating</dt><dd>@(T(club["AvgRating"]) ? club["AvgRating"] + " / 5" : "No ratings yet")</dd>
+    </dl>
+  </div>
+  <div>
+    <div class="card"><h2>Board</h2>
+      @if (board.Count == 0) { <p class="empty">No board members yet.</p> }
+      <table>@foreach (var b in board) {<tr><td>@b["Name"]</td><td>@Badge(b["Role"])</td></tr>}</table>
+    </div>
+    <div class="card"><h2>Upcoming events</h2>
+      @if (events.Count == 0) { <p class="empty">No upcoming events.</p> }
+      <table>@foreach (var e in events)
+      {
+        <tr><td><a href="/events/@e["EventID"]">@e["Title"]</a><br><small>@e["Category"]</small></td><td>@Fmt.DateTime(e["StartDateTime"])</td>
+          <td class="num">@(e.Long("Capacity") - e.Long("RegisteredCount")) seats left</td></tr>
+      }</table>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,35 @@
+@{
+    var user = (Row)V("user")!;
+    var details = V("details") as Row;
+}
+<div class="head"><div><h1>My account</h1><p class="sub">@(Me!.Type == "Advisor" ? "Faculty advisor" : Me.Type) account · username <strong>@user["Username"]</strong></p></div>
+  <a class="btn sec" href="/account/password">Change password</a></div>
+<div class="grid g2">
+  <div class="card">
+    <h2>Contact details</h2>
+    <form method="post" action="/account" class="stack">
+      <div class="grid g2">
+        <label>First name <input name="firstName" value="@user["FirstName"]" required maxlength="50"></label>
+        <label>Last name <input name="lastName" value="@user["LastName"]" required maxlength="50"></label>
+      </div>
+      <label>E-mail <input name="email" type="email" value="@user["Email"]" required maxlength="100"></label>
+      <label>Phone <input name="phone" value="@(user["Phone"] ?? "")" maxlength="20"></label>
+      <div><button>Save</button></div>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Account information</h2>
+    <dl class="facts">
+      @if (details != null)
+      {
+        foreach (var (k, v) in details.Entries)
+        {
+          <dt>@System.Text.RegularExpressions.Regex.Replace(k, "([a-z])([A-Z])", "$1 $2")</dt><dd>@(k.EndsWith("Date") ? Fmt.Date(v) : (v ?? "-"))</dd>
+        }
+      }
+      <dt>Status</dt><dd>@Badge(user["AccountStatus"])</dd>
+      <dt>Member since</dt><dd>@Fmt.Date(user["CreatedAt"])</dd>
+      <dt>Last login</dt><dd>@Fmt.DateTime(user["LastLoginAt"])</dd>
+    </dl>
+  </div>
+</div>

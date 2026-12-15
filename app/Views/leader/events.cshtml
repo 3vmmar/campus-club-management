@@ -1,0 +1,18 @@
+@{ var club = (Row)V("club")!; var b = "/leader/" + club["ClubID"]; var events = Rows("events"); }
+<div class="head"><div><h1>Events</h1><p class="sub">All events of @club["Name"].</p></div><a class="btn" href="@b/events/new">Propose an event</a></div>
+<div class="card">
+  @if (events.Count == 0)
+  {
+    <p class="empty">No events yet.</p>
+  }
+  else
+  {
+  <table><tr><th>Event</th><th>Date</th><th>Status</th><th>Venue</th><th class="num">Registered</th><th class="num">Attended</th><th class="num">Rating</th></tr>
+    @foreach (var e in events)
+    {<tr>
+      <td><a href="@b/events/@e["EventID"]"><strong>@e["Title"]</strong></a><br><small>@e["Category"]</small></td>
+      <td>@Fmt.DateTime(e["StartDateTime"])</td><td>@Badge(e["Status"])</td><td>@Badge(e["BookingStatus"] ?? "None")</td>
+      <td class="num">@e["RegisteredCount"]/@e["Capacity"]</td><td class="num">@(e.Str("Status") == "Completed" ? e["AttendedCount"] : "-")</td><td class="num">@(e["AverageRating"] ?? "-")</td>
+    </tr>}</table>
+  }
+</div>

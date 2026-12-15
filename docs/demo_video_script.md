@@ -2,7 +2,7 @@
 
 **Campus Club & Event Management System. CSAI 202, Team 0001**
 
-The submitted video, `docs/CSAI202_F26_T0001_DemoVideo.mp4` (3 min 22 s, 1366×768, captions on screen, no sound), was recorded automatically with `docs/source/record_demo.js`. The script drives a real browser through every user type on a fresh copy of the sample database. It follows the timeline below, with the captions in place of narration.
+The submitted video, `docs/CSAI202_F26_T0001_DemoVideo.mp4` (3 min 20 s, 1366×768, captions on screen, no sound), was recorded automatically with `docs/source/record_demo.js`. The script drives a real browser through every user type on a fresh copy of the sample database. It follows the timeline below, with the captions in place of narration.
 
 To record it again with narration instead, use the timeline below and save the result under the same name.
 
@@ -10,7 +10,7 @@ To record it again with narration instead, use the timeline below and save the r
 
 1. Reload the sample data so the video matches the report. In PowerShell, from the project folder, run:
    `.\database\setup_database.ps1`
-2. Run `cd app`, then `npm start`.
+2. Run `cd app`, then `dotnet run`.
 3. Open `http://localhost:3000` in a browser window at about 1366×860, with the zoom at 100%.
 4. Record the screen, and the microphone if you narrate. Windows: Win+Alt+R (Xbox Game Bar) or the Snipping Tool's video mode. OBS also works.
 5. Keep a second, private browser window ready so you can switch users quickly.
@@ -19,7 +19,7 @@ All sample accounts use the password `Club@2026`. The first admin is `admin` / `
 
 | Time | On screen | What to say |
 |---|---|---|
-| 0:00–0:20 | Login page | "This is our Campus Club and Event Management System for CSAI 202. It is a Node.js web application on a MySQL database with 17 tables, 15 triggers and 5 views. It has four kinds of users: admin, faculty advisor, club leader and student." |
+| 0:00–0:20 | Login page | "This is our Campus Club and Event Management System for CSAI 202. It is a C# web application, built with ASP.NET Core, on a MySQL database with 17 tables, 15 triggers and 5 views. It has four kinds of users: admin, faculty advisor, club leader and student." |
 | 0:20–0:45 | Log in as `admin` / `Admin@2026`. You get the forced password change. Type a weak password once to show the validation, then a valid one. | "Only the first admin is created by the database script. At the first login he must replace the temporary password. Passwords are stored as bcrypt hashes, never in the code." |
 | 0:45–1:00 | Log out. Open **Sign up** and submit with a taken username to show the error. | "Students sign up themselves. Every field is validated on the server and in the database." |
 | 1:00–1:50 | **Student** `mariam.fawzy`: open the dashboard, then **Browse clubs** (filter by category and sort by activity), a club page with Apply, **Upcoming events** (filter by date and register), a full event (no seats left), a completed event (rate it 5 with a comment), and **My activity** (the points). | "A student finds clubs and events, registers subject to capacity, rates only events she attended, and earns activity points that a database view computes." |

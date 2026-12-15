@@ -1,4 +1,6 @@
-# dependencies
+# build output and dependencies
+bin/
+obj/
 node_modules/
 
 # local configuration and secrets

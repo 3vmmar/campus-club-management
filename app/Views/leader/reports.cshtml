@@ -1,0 +1,40 @@
+@{
+    var club = (Row)V("club")!; var stats = (Row)V("stats")!;
+    var growth = Rows("growth"); var ratings = Rows("ratings"); var events = Rows("events"); var budgets = Rows("budgets");
+    var maxTotal = growth.Count > 0 ? growth[^1]["Total"] : 0;
+    var maxVotes = ratings.Select(r => N(r["Votes"])).DefaultIfEmpty(0).Max();
+}
+<h1>Club statistics</h1>
+<p class="sub">@club["Name"]: member growth, attendance, ratings and budget usage.</p>
+<div class="grid g2">
+  <div class="card">
+    <h2>Member growth</h2>
+    @if (growth.Count == 0) { <p class="empty">No members yet.</p> }
+    <table><tr><th>Month</th><th class="num">New</th><th>Total members joined</th></tr>
+      @foreach (var g in growth) {<tr><td>@g["Month"]</td><td class="num">@g["NewMembers"]</td><td>@Bar(g["Total"], maxTotal, g["Total"])</td></tr>}</table>
+  </div>
+  <div class="card">
+    <h2>Rating distribution</h2>
+    @if (ratings.Count == 0) { <p class="empty">No ratings yet.</p> }
+    <table>@foreach (var r in ratings) {<tr><td style="width:90px"><span class="stars">@(new string('★', (int)r.Long("Rating")))</span></td><td>@Bar(r["Votes"], maxVotes, r["Votes"] + " votes")</td></tr>}</table>
+    <p style="margin-bottom:0"><small>Average @(stats["AvgRating"] ?? "-") / 5</small></p>
+  </div>
+</div>
+<div class="card">
+  <h2>Completed events</h2>
+  @if (events.Count == 0)
+  {
+    <p class="empty">No completed events yet.</p>
+  }
+  else
+  {
+  <table><tr><th>Event</th><th>Date</th><th class="num">Registered</th><th class="num">Attended</th><th>Attendance rate</th><th class="num">Rating</th></tr>
+    @foreach (var e in events) {<tr><td>@e["Title"]</td><td>@Fmt.Date(e["StartDateTime"])</td><td class="num">@e["RegisteredCount"]</td><td class="num">@e["AttendedCount"]</td>
+      <td>@Bar(e["AttendanceRatePct"] ?? 0, 100, (e["AttendanceRatePct"] ?? "-") + "%")</td><td class="num">@(e["AverageRating"] ?? "-")</td></tr>}</table>
+  }
+</div>
+<div class="card">
+  <h2>Budget usage</h2>
+  <table><tr><th>Fiscal year</th><th class="num">Allocated</th><th class="num">Spent</th><th class="num">Pending</th><th>Utilization</th></tr>
+    @foreach (var bu in budgets) {<tr><td>@bu["FiscalYear"]/@(bu.Long("FiscalYear") + 1)</td><td class="num">@Fmt.Money(bu["AllocatedAmount"])</td><td class="num">@Fmt.Money(bu["SpentAmount"])</td><td class="num">@Fmt.Money(bu["PendingAmount"])</td><td>@Bar(bu["UtilizationPct"], 100, bu["UtilizationPct"] + "%")</td></tr>}</table>
+</div>

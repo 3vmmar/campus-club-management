@@ -1,0 +1,15 @@
+@{ var budgets = Rows("budgets"); var feedback = Rows("feedback"); }
+<h1>Feedback &amp; budgets</h1>
+<p class="sub">Attendance, ratings and budget consumption of the clubs you supervise.</p>
+<div class="card">
+  <h2>Budget consumption</h2>
+  <table><tr><th>Club</th><th>Year</th><th class="num">Allocated</th><th class="num">Spent</th><th class="num">Pending</th><th>Utilization</th></tr>
+    @foreach (var bu in budgets) {<tr><td>@bu["ClubName"]</td><td>@bu["FiscalYear"]/@(bu.Long("FiscalYear") + 1)</td><td class="num">@Fmt.Money(bu["AllocatedAmount"])</td><td class="num">@Fmt.Money(bu["SpentAmount"])</td><td class="num">@Fmt.Money(bu["PendingAmount"])</td><td>@Bar(bu["UtilizationPct"], 100, bu["UtilizationPct"] + "%")</td></tr>}</table>
+</div>
+<div class="card">
+  <h2>Completed events: attendance and ratings</h2>
+  @if (feedback.Count == 0) { <p class="empty">No completed events yet.</p> }
+  <table><tr><th>Event</th><th>Club</th><th>Date</th><th class="num">Registered</th><th>Attendance</th><th class="num">Rating</th><th class="num">Reviews</th></tr>
+    @foreach (var e in feedback) {<tr><td><a href="/events/@e["EventID"]">@e["Title"]</a></td><td>@e["ClubName"]</td><td>@Fmt.Date(e["StartDateTime"])</td><td class="num">@e["RegisteredCount"]</td>
+      <td>@Bar(e["AttendanceRatePct"] ?? 0, 100, (e["AttendanceRatePct"] ?? "-") + "%")</td><td class="num">@(e["AverageRating"] ?? "-")</td><td class="num">@e["FeedbackCount"]</td></tr>}</table>
+</div>

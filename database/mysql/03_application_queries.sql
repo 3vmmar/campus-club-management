@@ -3,7 +3,7 @@
    CSAI 202 - Introduction to Database Systems - Fall 2026
 
    All 115 SQL statements used by the web application, generated from
-   app/src/queries.js (npm run queries). Do not edit by hand.
+   app/Data/Queries.cs (dotnet run -- export-queries). Do not edit by hand.
    Each "?" is a parameter bound by the application (prepared statement),
    so user input is never concatenated into SQL.
    Business rules enforced by triggers are in 01_create_database.sql.
@@ -499,7 +499,7 @@ UPDATE Venue SET Status = ? WHERE VenueID = ?;
 DELETE FROM VenueFacility WHERE VenueID = ?;
 
 -- Q100  Replace the facilities of a venue (2/2: insert)  [venueFacilityInsert]
-INSERT INTO VenueFacility (VenueID, Facility) VALUES ?;
+INSERT INTO VenueFacility (VenueID, Facility) VALUES (?, ?);
 
 -- Q101  Booking requests with conflicting confirmed bookings  [adminBookingQueue]
 SELECT b.*, v.Name AS VenueName, v.Capacity AS VenueCapacity, e.Title AS EventTitle, e.Capacity AS EventCapacity, e.Status AS EventStatus,

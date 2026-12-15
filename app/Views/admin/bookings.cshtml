@@ -1,0 +1,32 @@
+@{ var queue = Rows("queue"); var upcoming = Rows("upcoming"); }
+<h1>Venue bookings</h1>
+<p class="sub">Confirm or reject requests. Two confirmed bookings of one venue can never overlap; use Override to give the slot to this request.</p>
+<div class="card">
+  <h2>Requests waiting (@queue.Count)</h2>
+  @if (queue.Count == 0)
+  {
+    <p class="empty">No requests waiting.</p>
+  }
+  else
+  {
+  <table><tr><th>Venue / time</th><th>Event</th><th>Check</th><th>Decision</th></tr>
+    @foreach (var b in queue)
+    {<tr>
+      <td><strong>@b["VenueName"]</strong> (@b["VenueCapacity"] seats)<br><small>@Fmt.DateTime(b["StartTime"]) – @Fmt.Time(b["EndTime"])</small></td>
+      <td><a href="/events/@b["EventID"]">@b["EventTitle"]</a><br><small>@b["ClubName"] · @b["EventCapacity"] seats · event @(b.Str("EventStatus")?.ToLowerInvariant()) · requested by @(T(b["RequestedByName"]) ? b["RequestedByName"] : "-")</small></td>
+      <td>@if (T(b["Conflicts"])) {<span class="badge b-rejected">Conflict</span><br><small>@b["Conflicts"]</small>} else {<span class="badge b-approved">Free</span>}</td>
+      <td><form method="post" action="/admin/bookings/@b["BookingID"]/decide" class="stack">
+        <input name="note" maxlength="500" placeholder="Note (required to reject)">
+        <div class="row">
+          @if (!T(b["Conflicts"])) {<button name="decision" value="confirm" class="small ok">Confirm</button>}
+          else {<button name="decision" value="override" class="small" onclick="return confirm('Confirm this booking and override the conflicting booking(s)?')">Override</button>}
+          <button name="decision" value="reject" class="small danger">Reject</button></div></form></td>
+    </tr>}</table>
+  }
+</div>
+<div class="card">
+  <h2>Upcoming confirmed bookings</h2>
+  @if (upcoming.Count == 0) { <p class="empty">None.</p> }
+  <table><tr><th>When</th><th>Venue</th><th>Event</th><th>Club</th></tr>
+    @foreach (var b in upcoming) {<tr><td>@Fmt.DateTime(b["StartTime"]) – @Fmt.Time(b["EndTime"])</td><td>@b["VenueName"]</td><td>@b["EventTitle"]</td><td>@b["ClubName"]</td></tr>}</table>
+</div>
